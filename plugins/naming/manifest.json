@@ -1,0 +1,62 @@
+{
+  "apiVersion": 2,
+  "id": "app.uclip.naming",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "命名转换",
+    "en": "Case Converter"
+  },
+  "description": {
+    "zh": "按行转换驼峰、帕斯卡、蛇形、短横线和常量命名。支持缩写和 Unicode 字母，最多 256 KiB。",
+    "en": "Convert identifiers line by line to camelCase, PascalCase, snake_case, kebab-case or CONSTANT_CASE."
+  },
+  "input": "item",
+  "actions": [
+    {
+      "id": "camel",
+      "name": {
+        "zh": "小驼峰 camelCase",
+        "en": "camelCase"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "pascal",
+      "name": {
+        "zh": "大驼峰 PascalCase",
+        "en": "PascalCase"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "snake",
+      "name": {
+        "zh": "蛇形 snake_case",
+        "en": "snake_case"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "kebab",
+      "name": {
+        "zh": "短横线 kebab-case",
+        "en": "kebab-case"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "constant",
+      "name": {
+        "zh": "常量 CONSTANT_CASE",
+        "en": "CONSTANT_CASE"
+      },
+      "input": "text",
+      "output": "text"
+    }
+  ]
+}

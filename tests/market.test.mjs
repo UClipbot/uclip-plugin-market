@@ -665,3 +665,13 @@ test("timestamps use explicit time zones, detect long milliseconds and reject in
   assert.equal(await run("seconds", "2000-01-01\ninvalid"), ERR_INVALID_INPUT);
   assert.equal(await run("utc", "9223372036854775807"), ERR_INVALID_INPUT);
 });
+
+test("case conversion handles acronyms, mixed separators and empty lines", async () => {
+  const run = textTool("naming");
+  assert.equal(await run("camel", "user_name\r\n\r\nHTTPResponseCode"), "userName\r\n\r\nhttpResponseCode");
+  assert.equal(await run("pascal", "hello-world"), "HelloWorld");
+  assert.equal(await run("snake", "getAPIKey"), "get_api_key");
+  assert.equal(await run("kebab", " hello  World "), "hello-world");
+  assert.equal(await run("constant", "userId"), "USER_ID");
+  assert.equal(await run("camel", "---"), ERR_INVALID_INPUT);
+});

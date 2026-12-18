@@ -920,3 +920,25 @@ test("JWT refuses duplicate keys in headers, claims and nested objects", async (
       ERR_INVALID_INPUT,
     );
 });
+
+test("SQL formatting cannot change dollar-quoted literal contents", async () => {
+  const run = textTool("sql");
+  for (const literal of ["$$from where$$", "$note$select 'a' from a;  -- demo\n$note$"]) {
+    const result = await run("format", "select " + literal + " as label from test;");
+    assert.equal(result, ERR_INVALID_INPUT);
+  }
+  const regular = await run("format", "select $1, 'cost $$', '$tag$' from test;");
+  assert.ok(regular.includes("$1") && regular.includes("'cost $$'") && regular.includes("'$tag$'"));
+});
+
+test("SQL bounds CASE indentation before formatting and caps expanded output", async () => {
+  const run = textTool("sql");
+  assert.equal(await run("format", "CASE ".repeat(2000) + "1,".repeat(3190)), ERR_LIMIT_EXCEEDED);
+  assert.equal(await run("format", "(".repeat(250) + "cAsE ".repeat(7)), ERR_LIMIT_EXCEEDED);
+  assert.equal(await run("format", "case ".repeat(220) + "1,".repeat(4000)), ERR_LIMIT_EXCEEDED);
+  assert.match(await run("format", "SELECT CASE WHEN id = 1 THEN 2 END FROM t"), /CASE/);
+  assert.equal(
+    await run("format", "SELECT $$a'b$$, $tag$hello; select 1$tag$ FROM t"),
+    ERR_INVALID_INPUT,
+  );
+});

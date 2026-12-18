@@ -23,6 +23,7 @@ Standalone plugin marketplace repository and launch WebAssembly plugins for [UCl
 | `app.uclip.path` (API v2) | `text` | `windows`, `linux`, `wsl` | Convert Windows, slash-separated Linux and WSL paths line by line without opening files. Map drive roots to /mnt/c in WSL. |
 | `app.uclip.radix` (API v2) | `text` | `binary`, `octal`, `decimal`, `hex`, `from-binary`, `from-octal`, `from-hex` | Convert signed integers in bases 2, 8, 10 and 16 up to a 128-bit magnitude. Use decimal by default or prefix with 0b, 0o or 0x. |
 | `app.uclip.hash` (API v2) | `text` | `sha256`, `sha512`, `sha1`, `md5`, `crc32` | Hash exact UTF-8 text locally, including spaces and line endings. Default SHA-256. MD5, SHA-1 and CRC32 are for legacy checksums. |
+| `app.uclip.jwt` (API v1) | `text` | `inspect` | Preview JWT header, payload and UTC dates locally. Signatures are not verified. Never use this display to authenticate. |
 
 All plugins run offline. UClip provides optional AI processing in the same dialog for supported bundled tools. The redactor sends only a reviewed local preview. For images, AI suggests a preset using dimensions, the presence of transparency and the user's goal. Pixels stay on the device. Plugins have no access to network, models, credentials or selections in other apps. See [host integration](PROTOCOL.md#本地工具与宿主-ai).
 

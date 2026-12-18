@@ -1,0 +1,25 @@
+{
+  "apiVersion": 1,
+  "id": "app.uclip.jwt",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "JWT 解析",
+    "en": "JWT Inspector"
+  },
+  "description": {
+    "zh": "仅在本机预览 JWT 的 Header、Payload 及 UTC 时间。未验证签名，不能用于确认身份。",
+    "en": "Preview JWT header, payload and UTC dates locally. Signatures are not verified. Never use this display to authenticate."
+  },
+  "input": "text",
+  "actions": [
+    {
+      "id": "inspect",
+      "name": {
+        "zh": "本地解析并预览",
+        "en": "Inspect locally"
+      },
+      "output": "text"
+    }
+  ]
+}

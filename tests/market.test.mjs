@@ -796,3 +796,21 @@ test("hashes include the exact UTF-8 bytes and CRC32 uses eight lowercase digits
   assert.equal(await run("crc32","test"),"d87f7e0c");
   assert.equal(await run("sha256","a".repeat(1024*1024+1)), ERR_LIMIT_EXCEEDED);
 });
+
+test("JWT local preview labels unverified claims and never echoes the signature", async () => {
+  const {pkg,wasmBytes} = loadPluginFromDist("app.uclip.jwt");
+  assert.equal(pkg.manifest.apiVersion,1);
+  const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const run = text=>runTextAction(wasmBytes,0,text);
+  const header=encode({alg:"HS256"});
+  const claims=encode({exp:1704067200,iat:0.5,name:"中文"});
+  const sig=encode("private");
+  const token=[header,claims,sig].join(".");
+  const result=new TextDecoder().decode((await run("Bearer "+token)).output);
+  assert.match(result,/签名未验证.*NOT verified\nexp: 2024-01-01T00:00:00Z\niat: 1970-01-01T00:00:00.500Z/);
+  assert.match(result,/Header[\s\S]*HS256[\s\S]*Payload[\s\S]*中文/);
+  assert.ok(!result.includes(sig));
+  assert.match(new TextDecoder().decode((await run(encode({alg:"none"})+"."+encode({})+".")).output),/Not provided/);
+  for(const text of [token+".","x.y.z",header+"."+claims+".",header+"."+encode([])+"."+sig,token+"!"])
+    assert.equal((await run(text)).code,ERR_INVALID_INPUT);
+});

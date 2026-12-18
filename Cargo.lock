@@ -488,6 +488,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "uclip-plugin-jwt"
+version = "1.0.0"
+dependencies = [
+ "base64",
+ "chrono",
+ "serde_json",
+ "uclip-plugin-sdk",
+]
+
+[[package]]
 name = "uclip-plugin-list"
 version = "1.0.0"
 dependencies = [

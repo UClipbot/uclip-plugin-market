@@ -942,3 +942,27 @@ test("SQL bounds CASE indentation before formatting and caps expanded output", a
     ERR_INVALID_INPUT,
   );
 });
+
+test("configuration detection preserves YAML block whitespace and rejects unrepresentable JSON numbers", async () => {
+  const run = textTool("config");
+  const text = "  title: Test\n  body: |+\n    line one\n    line two  \n\n";
+  assert.deepEqual(JSON.parse(await run("json", text)), {
+    title: "Test",
+    body: "line one\nline two  \n\n",
+  });
+  const json = '{"text":"line\\n"}';
+  assert.deepEqual(JSON.parse(await run("json", await run("yaml", json))), JSON.parse(json));
+  const quoted = JSON.stringify({ text: 'an escaped "1e-999"', zero: 0, value: 1e-20 });
+  assert.deepEqual(JSON.parse(await run("json", quoted)), JSON.parse(quoted));
+  for (const s of ['{"id":1e999}', "[1e999]", "  [1e-999]", "  \n "])
+    assert.equal(await run("json", s), ERR_INVALID_INPUT, s);
+});
+
+test("config preserves exact f64 input and distinguishes a comment from an explicit empty object", async () => {
+  const run = textTool("config");
+  for (const target of ["json", "yaml", "toml"]) {
+    assert.match(await run(target, '{"n":9007199254740991.0}'), /9007199254740991\.0/);
+    assert.equal(await run(target, "  # README\n# second comment\n"), ERR_INVALID_INPUT);
+  }
+  assert.equal(await run("json", "{}"), "{}");
+});

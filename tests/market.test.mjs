@@ -746,3 +746,16 @@ test("dense inputs retain every match and mask overlapping values", async () => 
   const masked = await runTextAction(wasmBytes, 0, source);
   assert.equal(new TextDecoder().decode(masked.output), "OPENAI_API_KEY=[REDACTED]\n[EMAIL]");
 });
+
+test("lists round-trip quoted delimiters, apostrophes, Unicode and empty values", async () => {
+  const run = textTool("list");
+  const json = JSON.stringify(["001","a,b","O'Brien","你好","", " x ", "a\nb", '"', "001"]);
+  for (const target of ["csv","quoted"]) {
+    assert.equal(await run("json", await run(target, json)),json);
+  }
+  assert.equal(await run("lines", "'ab', 'it''s', \"x,y\""), "ab\nit's\nx,y");
+  assert.equal(await run("csv", "001\r\nabc\n001\n"),"001,abc,001");
+  assert.equal(await run("quoted", "[true,null,12345678901234567890]"),"'true', 'null', '12345678901234567890'");
+  for (const s of ['"unfinished', '"a"b', "[{}]"]) assert.equal(await run("json",s),ERR_INVALID_INPUT);
+  assert.equal(await run("lines",",".repeat(50000)), ERR_LIMIT_EXCEEDED);
+});

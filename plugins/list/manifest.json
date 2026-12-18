@@ -1,0 +1,53 @@
+{
+  "apiVersion": 2,
+  "id": "app.uclip.list",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "列表转换",
+    "en": "List Converter"
+  },
+  "description": {
+    "zh": "换行、CSV、JSON 标量数组和单引号列表互转。保留顺序、重复项和前导零，输出 JSON 字符串数组。",
+    "en": "Convert lines, CSV, flat JSON arrays and single-quoted lists. Keep order, duplicates and leading zeros. JSON output uses strings."
+  },
+  "input": "item",
+  "actions": [
+    {
+      "id": "lines",
+      "name": {
+        "zh": "转为多行",
+        "en": "One per line"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "csv",
+      "name": {
+        "zh": "转为逗号分隔",
+        "en": "CSV row"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "json",
+      "name": {
+        "zh": "转为 JSON 字符串数组",
+        "en": "JSON string array"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "quoted",
+      "name": {
+        "zh": "转为单引号列表",
+        "en": "Single-quoted list"
+      },
+      "input": "text",
+      "output": "text"
+    }
+  ]
+}

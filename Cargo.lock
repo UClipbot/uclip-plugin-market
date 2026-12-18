@@ -385,6 +385,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "uclip-plugin-list"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "uclip-plugin-sdk",
+]
+
+[[package]]
 name = "uclip-plugin-naming"
 version = "1.0.0"
 dependencies = [

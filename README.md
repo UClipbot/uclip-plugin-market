@@ -19,6 +19,7 @@ Standalone plugin marketplace repository and launch WebAssembly plugins for [UCl
 | `app.uclip.extract` (API v2) | `text` | `emails`, `phones`, `ips`, `links`, `numbers` | Extract emails, mainland China mobile numbers, IP addresses, HTTP(S) links or numbers in source order. |
 | `app.uclip.redact` (API v1) | `text` | `mask` | Mask common phone numbers, ID numbers, emails and credentials locally. Review the preview for missed details before copying. |
 | `app.uclip.image` (API v2) | `image` | `compress`, `half`, `jpeg`, `pdf` | Compress, halve to transparent PNG, convert to JPEG or create a single-page PDF. Copies a file. Up to 4 megapixels. |
+| `app.uclip.list` (API v2) | `text` | `lines`, `csv`, `json`, `quoted` | Convert lines, CSV, flat JSON arrays and single-quoted lists. Keep order, duplicates and leading zeros. JSON output uses strings. |
 
 All plugins run offline. UClip provides optional AI processing in the same dialog for supported bundled tools. The redactor sends only a reviewed local preview. For images, AI suggests a preset using dimensions, the presence of transparency and the user's goal. Pixels stay on the device. Plugins have no access to network, models, credentials or selections in other apps. See [host integration](PROTOCOL.md#本地工具与宿主-ai).
 

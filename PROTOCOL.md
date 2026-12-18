@@ -102,7 +102,7 @@ v2 复用上面的包格式、索引 schema、零导入 ABI、错误码和内存
 | Unicode 工具 | 最多 256 KiB。非 ASCII 字符转为 `\uXXXX`，必要时使用 UTF-16 代理对，反斜杠双写。HTML 实体仅解码一次。十六进制要求完整字节及有效 UTF-8。 |
 | SQL 工具 | 通用 SQL 格式化最多 16 KiB 和 256 个左括号。生成 `IN` 列表最多 256 KiB、5 万条，忽略空行，裁剪行首尾，单引号双写，拒绝反斜杠。只生成文本，不连接数据库。 |
 | 配置格式转换 | 最多 64 KiB、48 层嵌套。识别 JSON 数组或对象、TOML 表和 YAML 映射或序列。要求字符串键，限制 YAML 别名展开。转换去除注释，TOML 日期转为字符串。目标 TOML 要求顶层为表，不接受空值或超出有符号 64 位范围的整数。使用 AI 前检查配置中是否含有凭据。 |
-| JWT 解析 | v1 本地预览，最多 64 KiB。接受三段 JWT 和可选的 Bearer 前缀。显示 Header、Payload，按 UTC 标注 exp、iat、nbf。未验证签名，不能据此信任声明。 |
+| JWT 解析 | v1 本地预览，最多 64 KiB。接受三段 JWT 和可选的 Bearer 前缀。拒绝 Header、Payload 及嵌套对象中的重复键。显示 Header、Payload，按 UTC 标注 exp、iat、nbf。未验证签名，不能据此信任声明。 |
 | 哈希计算 | 最多 1 MiB。按原始 UTF-8 字节计算，不增删空格或换行。默认 SHA-256，也支持 SHA-512、SHA-1、MD5 和 CRC32。输出小写十六进制。 |
 
 宿主通过 `ai_transform` 接收 `requestId`、AI 配置版本 `revision` 和 `source`。插件路径的 `source` 示例见下。宿主校验内置包摘要、启用状态、动作和记录版本。提示词来自宿主的动作白名单。新增本地插件不会获得 AI 权限。

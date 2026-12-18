@@ -889,3 +889,34 @@ test("configuration parser limits expanded YAML aliases before allocating the en
   for(const invalid of ["k: x\nk: y","name: !custom value","v: &recursive [*recursive]", "x: y\n---\na: b"])
     assert.equal(await run("json",invalid),ERR_INVALID_INPUT);
 });
+
+test("JWT NumericDate does not lose milliseconds to floating point rounding", async () => {
+  const { wasmBytes } = loadPluginFromDist("app.uclip.jwt");
+  const encode = (s) => Buffer.from(s).toString("base64url");
+  const claims = '{"exp":1.001,"iat":1003e-3,"nbf":-0.0001}';
+  const result = await runTextAction(
+    wasmBytes,
+    0,
+    encode('{"alg":"none"}') + "." + encode(claims) + ".",
+  );
+  const preview = new TextDecoder().decode(result.output);
+  assert.ok(preview.includes("exp: 1970-01-01T00:00:01.001Z"), preview);
+  assert.ok(preview.includes("iat: 1970-01-01T00:00:01.003Z"), preview);
+  assert.ok(preview.includes("nbf: 1969-12-31T23:59:59.999Z"), preview);
+});
+
+test("JWT refuses duplicate keys in headers, claims and nested objects", async () => {
+  const { wasmBytes } = loadPluginFromDist("app.uclip.jwt");
+  const enc = (s) => Buffer.from(s).toString("base64url");
+  const header = '{"alg":"HS256"}';
+  for (const [h, p] of [
+    ['{"alg":"none","alg":"HS256"}', "{}"],
+    [header, '{"sub":"admin","sub":"guest"}'],
+    [header, '{"exp":99,"\\u0065xp":0}'],
+    [header, '{"nested":[{"role":"admin","role":"guest"}]}'],
+  ])
+    assert.equal(
+      (await runTextAction(wasmBytes, 0, enc(h) + "." + enc(p) + ".c2ln")).code,
+      ERR_INVALID_INPUT,
+    );
+});

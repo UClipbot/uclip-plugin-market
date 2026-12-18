@@ -1,3 +1,4 @@
+mod unique;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use chrono::{DateTime, SecondsFormat};
 use serde_json::Value;
@@ -7,11 +8,40 @@ uclip_plugin_sdk::text_plugin!(65536, inspect);
 
 fn object(part: &str) -> Result<Value, PluginError> {
     let raw = URL_SAFE_NO_PAD.decode(part).map_err(|_| InvalidInput)?;
+    serde_json::from_slice::<unique::UniqueKeys>(&raw).map_err(|_| InvalidInput)?;
     let obj: Value = serde_json::from_slice(&raw).map_err(|_| InvalidInput)?;
     if !obj.is_object() {
         return Err(InvalidInput);
     }
     Ok(obj)
+}
+
+// NumericDate is decimal seconds. Move the decimal point in the original
+// number, since flooring a binary float can turn 1.001 s into 1000 ms.
+fn numeric_date(value: &Value) -> Option<DateTime<chrono::Utc>> {
+    let number = value.as_number()?.as_str();
+    let unsigned = number.trim_start_matches('-');
+    let (mantissa, exponent) = match unsigned.split_once(['e', 'E']) {
+        Some((m, e)) => (m, e.parse::<i32>().ok()?),
+        None => (unsigned, 0),
+    };
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let digits = [whole, fraction].concat();
+    let point = (whole.len() as i32 + 3).checked_add(exponent)?.max(0) as usize;
+    let (integer, tail) = digits.split_at(point.min(digits.len()));
+    let mut ms = if integer.is_empty() {
+        0
+    } else {
+        integer.parse::<i64>().ok()?
+    };
+    if ms != 0 && point > digits.len() {
+        ms = ms.checked_mul(10_i64.checked_pow((point - digits.len()) as u32)?)?;
+    }
+    if number.starts_with('-') {
+        // Round toward the previous millisecond also for pre-epoch times.
+        ms = -ms - i64::from(tail.bytes().any(|b| b != b'0'));
+    }
+    DateTime::from_timestamp_millis(ms)
 }
 
 fn inspect(action: i32, input: &str) -> Result<String, PluginError> {
@@ -43,9 +73,7 @@ fn inspect(action: i32, input: &str) -> Result<String, PluginError> {
     let mut result = String::from("签名未验证 / Signature NOT verified\n");
     for name in ["exp", "iat", "nbf"] {
         if let Some(value) = payload.get(name) {
-            let utc = value
-                .as_f64()
-                .and_then(|s| DateTime::from_timestamp_millis((s * 1000.0).floor() as i64))
+            let utc = numeric_date(value)
                 .map(|d| d.to_rfc3339_opts(SecondsFormat::AutoSi, true))
                 .unwrap_or_else(|| "时间无效 / Invalid NumericDate".into());
             writeln!(result, "{name}: {utc}").unwrap();

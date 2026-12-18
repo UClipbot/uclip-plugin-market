@@ -12,3 +12,4 @@ uclip-plugin-sdk = { path = "../../crates/uclip-plugin-sdk" }
 base64 = "=0.23.1"
 chrono = { version = "=0.4.45", default-features = false, features = ["std"] }
 serde_json = { version = "=1.0.154", features = ["preserve_order", "arbitrary_precision"] }
+serde = "=1.0.230"

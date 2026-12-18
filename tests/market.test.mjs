@@ -735,3 +735,14 @@ test("image-only tools emit pasteable PNG, JPEG and PDF with valid cross-referen
     }
   }
 });
+
+test("dense inputs retain every match and mask overlapping values", async () => {
+  const extract = textTool("extract");
+  assert.equal(await extract("numbers", "1 ".repeat(65536)), "1\n".repeat(65536).trim());
+  assert.equal(await extract("numbers", "负数-15.2, 3e-4, 9e+"), "-15.2\n3e-4\n9");
+  assert.equal(await extract("emails", "中文user.name@sub.example.org，a+b@test.cn"), "user.name@sub.example.org\na+b@test.cn");
+  const { wasmBytes } = loadPluginFromDist("app.uclip.redact");
+  const source = "OPENAI_API_KEY=dummy123\n13812345678@example.net";
+  const masked = await runTextAction(wasmBytes, 0, source);
+  assert.equal(new TextDecoder().decode(masked.output), "OPENAI_API_KEY=[REDACTED]\n[EMAIL]");
+});

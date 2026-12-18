@@ -333,9 +333,6 @@ dependencies = [
 [[package]]
 name = "uclip-patterns"
 version = "1.0.0"
-dependencies = [
- "regex-lite",
-]
 
 [[package]]
 name = "uclip-plugin-base64"
@@ -364,6 +361,7 @@ dependencies = [
 name = "uclip-plugin-extract"
 version = "1.0.0"
 dependencies = [
+ "regex-lite",
  "uclip-patterns",
  "uclip-plugin-sdk",
 ]

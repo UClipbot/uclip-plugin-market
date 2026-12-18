@@ -601,3 +601,39 @@ test("cleanup respects paragraphs, whitespace, emoji and first-occurrence order"
   assert.equal(await run("trim-lines", "a\0b"), ERR_INVALID_INPUT);
   assert.equal(await run("join-lines", "a".repeat(4 * 1024 * 1024 + 1)), ERR_LIMIT_EXCEEDED);
 });
+
+test("table conversion supports quoted rows, Markdown pipes, Unicode and precision", async () => {
+  const run = textTool("table");
+  const tsv = '姓名\t编号\t备注\r\n李四\t001\t"a|b, ""c""\nd"';
+  const csv = '姓名,编号,备注\r\n李四,001,"a|b, ""c""\nd"';
+  assert.equal(await run("to-csv", tsv), csv);
+  assert.equal(await run("to-tsv", csv), tsv);
+  assert.equal(await run("to-tsv", '"a\tb",c\n1,2'), '"a\tb"\tc\r\n1\t2');
+  assert.equal(await run("to-csv", '"multi\nline",c\n1,2'), '"multi\nline",c\r\n1,2');
+  assert.equal(await run("to-tsv", '[{"k:k":"1:2"}]'), "k:k\r\n1:2");
+  assert.equal(await run("to-tsv", '[{"x":1,"x":2}]'), ERR_INVALID_INPUT);
+  assert.equal(await run("to-tsv", "[1,2]"), ERR_INVALID_INPUT);
+  const markdown = await run("to-markdown", tsv);
+  assert.equal(markdown, '| 姓名 | 编号 | 备注 |\n| --- | --- | --- |\n| 李四 | 001 | a\\|b, "c"<br>d |');
+  assert.equal(await run("to-tsv", markdown), tsv);
+  assert.equal(await run("to-tsv", "a | b\n:--- | ---:\n1 | 2"), "a\tb\r\n1\t2");
+  assert.equal(await run("to-tsv", "[name],id\nAlice,1"), "[name]\tid\r\nAlice\t1");
+  const data = await run("to-json", tsv);
+  assert.deepEqual(JSON.parse(data), [{姓名:"李四",编号:"001",备注:'a|b, "c"\nd'}]);
+  assert.equal(await run("to-tsv", data), tsv);
+  assert.equal(await run("to-tsv", '[{"z":12345678901234567890,"a":true},{"a":null,"z":"02"}]'), "z\ta\r\n12345678901234567890\ttrue\r\n02\t");
+  for (const malformed of ['a,b\n1', 'x,y\n"oops,1', 'a,a\n1,2', 'hello', '[{"z":1},{"x":2}]', '[{"x":[1]}]']) {
+    assert.equal(await run("to-json", malformed), ERR_INVALID_INPUT, malformed);
+  }
+  assert.equal(await run("to-tsv", "x,y\n".repeat(25001)), ERR_LIMIT_EXCEEDED);
+  assert.equal(await run("to-tsv", "a".repeat(1024 * 1024 + 1)), ERR_LIMIT_EXCEEDED);
+});
+
+test("text tools reject binary, images and unregistered actions", async () => {
+  for (const id of ["app.uclip.text-cleanup","app.uclip.table"]) {
+    const {wasmBytes} = loadPluginFromDist(id);
+    assert.equal((await runWasmAction(wasmBytes, {action:0, inputBytes:Buffer.of(255)})).code, ERR_INVALID_INPUT);
+    assert.equal((await runImageAction(wasmBytes, 0, 1, 1, Buffer.of(65))).code, ERR_INVALID_INPUT);
+    assert.equal((await runTextAction(wasmBytes, 100, "a,b\n1,2")).code, ERR_INVALID_INPUT);
+  }
+});

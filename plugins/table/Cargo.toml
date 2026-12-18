@@ -1,0 +1,12 @@
+[package]
+name = "uclip-plugin-table"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+uclip-plugin-sdk = { path = "../../crates/uclip-plugin-sdk" }
+serde_json = { version = "=1.0.154", features = ["preserve_order", "arbitrary_precision"] }

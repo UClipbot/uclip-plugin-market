@@ -12,4 +12,4 @@ uclip-plugin-sdk = { path = "../../crates/uclip-plugin-sdk" }
 sha2 = "=0.10.9"
 sha1 = "=0.10.6"
 md-5 = "=0.10.6"
-crc32fast = "=1.5.0"
+crc32fast = "=1.5.6"

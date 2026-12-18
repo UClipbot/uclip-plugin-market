@@ -136,6 +136,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "uclip-plugin-copy-file"
+version = "1.0.0"
+dependencies = [
+ "uclip-plugin-sdk",
+]
+
+[[package]]
 name = "uclip-plugin-qr-scanner"
 version = "1.0.0"
 dependencies = [

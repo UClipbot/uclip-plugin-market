@@ -563,3 +563,17 @@ test("Base64 round-trips 16 MiB and rejects oversized raw and encoded inputs", a
     assert.deepEqual(await runTextAction(wasmBytes, action, oversized), tooLarge);
   }
 });
+
+test("copy-file uses the file flag and preserves all text and PNG bytes", async () => {
+  const { pkg, wasmBytes } = loadPluginFromDist("app.uclip.copy-file");
+  assert.equal(pkg.manifest.actions[0].input, "item");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPgUXSqBwABmwDv/6NqnAAAAABJRU5ErkJggg==", "base64");
+  for (const data of [Buffer.from(" 保持原文\t✓\r\n"), png]) {
+    const size = data === png ? 1 : 0;
+    const actual = await runWasmAction(wasmBytes, {action: 0, inputBytes: data, width: size, height: size});
+    assert.deepEqual(Buffer.from(actual.output), Buffer.concat([Buffer.of(1), data]));
+  }
+  assert.equal((await runTextAction(wasmBytes, 1, "hi")).code, ERR_INVALID_INPUT);
+  assert.equal((await runImageAction(wasmBytes, 0, 2, 1, png)).code, ERR_INVALID_INPUT);
+  assert.equal((await runTextAction(wasmBytes, 0, "a".repeat(22 * 1024 * 1024))).code, ERR_LIMIT_EXCEEDED);
+});

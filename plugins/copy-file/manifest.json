@@ -1,0 +1,12 @@
+{
+  "apiVersion": 2,
+  "id": "app.uclip.copy-file",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {"zh": "复制为文件", "en": "Copy as File"},
+  "description": {"zh": "将文本或原色图片直接复制为可粘贴的 TXT 或 PNG 文件。保留原始内容，最多 22 MiB 减 1 字节。", "en": "Copy text or a full-color image as a pasteable TXT or PNG file without changing the content. Up to 22 MiB minus one byte."},
+  "input": "item",
+  "actions": [
+    {"id":"copy-file","name":{"zh":"复制为文件","en":"Copy as file"},"input":"item","output":"bytes"}
+  ]
+}

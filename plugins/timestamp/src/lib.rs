@@ -1,4 +1,5 @@
-use chrono::{DateTime, FixedOffset, NaiveDate, NaiveDateTime, TimeZone};
+use chrono::{DateTime, Datelike, FixedOffset, NaiveDate, NaiveDateTime, TimeZone, Timelike};
+use std::fmt::Write;
 use uclip_plugin_sdk::PluginError::{self, InvalidInput};
 uclip_plugin_sdk::text_plugin!(65536, convert);
 
@@ -38,20 +39,37 @@ fn convert(action: i32, input: &str) -> Result<String, PluginError> {
     let mut output = String::new();
     for line in input.lines().map(str::trim).filter(|s| !s.is_empty()) {
         let date = parse(line, bj, action == 4).ok_or(InvalidInput)?;
-        let text = match action {
-            0 | 4 => date
-                .with_timezone(&bj)
-                .format("%Y-%m-%d %H:%M:%S%.3f %:z")
-                .to_string(),
-            1 => date.to_utc().format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string(),
-            2 => date.timestamp().to_string(),
-            3 => date.timestamp_millis().to_string(),
-            _ => return Err(InvalidInput),
-        };
         if !output.is_empty() {
             output.push('\n');
         }
-        output.push_str(&text);
+        match action {
+            0 | 1 | 4 => {
+                let utc = action == 1;
+                let date = if utc {
+                    date.to_utc().fixed_offset()
+                } else {
+                    date.with_timezone(&bj)
+                };
+                let (sep, suffix) = if utc { ('T', "Z") } else { (' ', " +08:00") };
+                write!(
+                    output,
+                    "{:04}-{:02}-{:02}{}{:02}:{:02}:{:02}.{:03}{}",
+                    date.year(),
+                    date.month(),
+                    date.day(),
+                    sep,
+                    date.hour(),
+                    date.minute(),
+                    date.second(),
+                    date.timestamp_subsec_millis(),
+                    suffix
+                )
+                .unwrap();
+            }
+            2 => write!(output, "{}", date.timestamp()).unwrap(),
+            3 => write!(output, "{}", date.timestamp_millis()).unwrap(),
+            _ => return Err(InvalidInput),
+        }
     }
     Ok(output)
 }

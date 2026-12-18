@@ -814,3 +814,15 @@ test("JWT local preview labels unverified claims and never echoes the signature"
   for(const text of [token+".","x.y.z",header+"."+claims+".",header+"."+encode([])+"."+sig,token+"!"])
     assert.equal((await run(text)).code,ERR_INVALID_INPUT);
 });
+
+test("color conversion preserves transparency, hue wrap and CSS numeric formats", async () => {
+  const run=textTool("color");
+  assert.equal(await run("rgb","#F008\n#fff"),"rgba(255, 0, 0, 0.533)\nrgb(255, 255, 255)");
+  assert.equal(await run("hex","hsl(-120deg 100% 50% / 50%)"),"#0000FF80");
+  assert.equal(await run("hex","rgb(100%, 0%, 50%)"),"#FF0080");
+  assert.equal(await run("hsl","rgb(0,255,0)"),"hsl(120, 100%, 50%)");
+  for(const c of ["#010101","#12345678","#FF00DD","#00FF0000","#000000"])
+    assert.equal(await run("hex",await run("hsl",c)),c);
+  for (const c of ["#12","rgb(0,1,256)","hsl(0 1 2)","rgba(0,0,0,NaN)","rgb(1 2 3 1)"])
+    assert.equal(await run("hex",c),ERR_INVALID_INPUT);
+});

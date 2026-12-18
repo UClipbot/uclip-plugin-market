@@ -784,3 +784,15 @@ test("base conversion is exact for signed 128-bit magnitudes and explicit bases"
   assert.equal(await run("from-binary","101"),"5");
   for (const s of ["--1","0x+2","0b2","01.7","12\n0xXX"]) assert.equal(await run("decimal",s),ERR_INVALID_INPUT);
 });
+
+test("hashes include the exact UTF-8 bytes and CRC32 uses eight lowercase digits", async () => {
+  const run = textTool("hash");
+  for(const algo of ["sha256","sha512","sha1","md5"]){
+    for(const raw of ["abc"," 你好\r\n🙂\n"]){
+      assert.equal(await run(algo,raw), crypto.createHash(algo).update(raw).digest("hex"));
+    }
+  }
+  assert.equal(await run("crc32","123456789"),"cbf43926");
+  assert.equal(await run("crc32","test"),"d87f7e0c");
+  assert.equal(await run("sha256","a".repeat(1024*1024+1)), ERR_LIMIT_EXCEEDED);
+});

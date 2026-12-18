@@ -1,0 +1,62 @@
+{
+  "apiVersion": 2,
+  "id": "app.uclip.hash",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "哈希计算",
+    "en": "Text Hash"
+  },
+  "description": {
+    "zh": "本地计算原始 UTF-8 文本哈希，保留空格和换行。默认 SHA-256。MD5、SHA-1 和 CRC32 仅用于兼容或校验。",
+    "en": "Hash exact UTF-8 text locally, including spaces and line endings. Default SHA-256. MD5, SHA-1 and CRC32 are for legacy checksums."
+  },
+  "input": "item",
+  "actions": [
+    {
+      "id": "sha256",
+      "name": {
+        "zh": "SHA-256",
+        "en": "SHA-256"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "sha512",
+      "name": {
+        "zh": "SHA-512",
+        "en": "SHA-512"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "sha1",
+      "name": {
+        "zh": "SHA-1",
+        "en": "SHA-1"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "md5",
+      "name": {
+        "zh": "MD5",
+        "en": "MD5"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "crc32",
+      "name": {
+        "zh": "CRC32",
+        "en": "CRC32"
+      },
+      "input": "text",
+      "output": "text"
+    }
+  ]
+}

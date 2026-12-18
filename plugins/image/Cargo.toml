@@ -1,0 +1,13 @@
+[package]
+name = "uclip-plugin-image"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+uclip-plugin-sdk = { path = "../../crates/uclip-plugin-sdk" }
+png = "=0.18.1"
+jpeg-encoder = {version="=0.7.0", default-features=false, features=["std"]}

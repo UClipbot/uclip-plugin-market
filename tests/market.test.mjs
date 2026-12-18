@@ -707,3 +707,31 @@ test("redaction uses the preview ABI and masks common credential and contact for
   assert.equal((await runTextAction(wasmBytes, 0, "a".repeat(65537))).code, ERR_LIMIT_EXCEEDED);
   assert.equal((await runTextAction(wasmBytes, 1, source)).code, ERR_INVALID_INPUT);
 });
+
+test("image-only tools emit pasteable PNG, JPEG and PDF with valid cross-reference offsets", async () => {
+  const { pkg, wasmBytes } = loadPluginFromDist("app.uclip.image");
+  const bad = structuredClone(pkg);
+  bad.manifest.actions[0].output = "text";
+  assert.throws(() => validatePackageObject(bad));
+  assert.equal((await runTextAction(wasmBytes, 0, "no image")).code, ERR_INVALID_INPUT);
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPgUXSqBwABmwDv/6NqnAAAAABJRU5ErkJggg==", "base64");
+  for (const action of [0,1,2,3]) {
+    const result = await runImageAction(wasmBytes, action, 1, 1, png);
+    assert.equal(result.ok, true, String(result.code));
+    assert.equal(result.output[0], 1);
+    const data = Buffer.from(result.output.subarray(1));
+    if (action === 1) assert.ok(data.subarray(0,8).equals(png.subarray(0,8)));
+    else if (action === 3) {
+      const pdf = data.toString("latin1");
+      assert.ok(pdf.startsWith("%PDF-1.4"));
+      const xref = Number(pdf.match(/startxref\n(\d+)\n/)[1]);
+      assert.ok(pdf.slice(xref).startsWith("xref\n0 6\n"));
+      const offsets = Array.from(pdf.matchAll(/^(\d{10}) 00000 n /gm));
+      assert.equal(offsets.length, 5);
+      offsets.forEach((m,i) => assert.ok(pdf.slice(Number(m[1])).startsWith(String(i+1)+" 0 obj")));
+    } else {
+      assert.equal(data.readUInt16BE(0), 0xffd8);
+      assert.equal(data.readUInt16BE(data.length-2), 0xffd9);
+    }
+  }
+});

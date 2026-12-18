@@ -18,6 +18,7 @@ Standalone plugin marketplace repository and launch WebAssembly plugins for [UCl
 | `app.uclip.url` (API v2) | `text` | `clean`, `extract`, `encode`, `decode`, `query` | Strip known tracking keys, extract HTTP(S) links, encode or decode components, and parse ordered query pairs. |
 | `app.uclip.extract` (API v2) | `text` | `emails`, `phones`, `ips`, `links`, `numbers` | Extract emails, mainland China mobile numbers, IP addresses, HTTP(S) links or numbers in source order. |
 | `app.uclip.redact` (API v1) | `text` | `mask` | Mask common phone numbers, ID numbers, emails and credentials locally. Review the preview for missed details before copying. |
+| `app.uclip.image` (API v2) | `image` | `compress`, `half`, `jpeg`, `pdf` | Compress, halve to transparent PNG, convert to JPEG or create a single-page PDF. Copies a file. Up to 4 megapixels. |
 
 The three new plugins work offline. For text records the updated UClip desktop host also offers a separate AI option on the same menu entry. Selection and record translation use the host's configured AI service. Plugins have no access to network, models, credentials or selected text in other applications. See [host integration](PROTOCOL.md#本地工具与宿主-ai).
 

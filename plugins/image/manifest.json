@@ -1,0 +1,53 @@
+{
+  "apiVersion": 2,
+  "id": "app.uclip.image",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "图片工具箱",
+    "en": "Image Toolkit"
+  },
+  "description": {
+    "zh": "压缩为 JPEG、缩小一半保留透明度、转高质量 JPEG 或单页 PDF，以文件复制。JPEG、PDF 透明区域填白。最多 419 万像素。",
+    "en": "Compress, halve to transparent PNG, convert to JPEG or create a single-page PDF. Copies a file. Up to 4 megapixels."
+  },
+  "input": "item",
+  "actions": [
+    {
+      "id": "compress",
+      "name": {
+        "zh": "压缩为 JPEG（质量 65）",
+        "en": "Compress to JPEG (65%)"
+      },
+      "input": "image",
+      "output": "bytes"
+    },
+    {
+      "id": "half",
+      "name": {
+        "zh": "缩小为一半（PNG）",
+        "en": "Halve dimensions (PNG)"
+      },
+      "input": "image",
+      "output": "bytes"
+    },
+    {
+      "id": "jpeg",
+      "name": {
+        "zh": "转为 JPEG（质量 92）",
+        "en": "Convert to JPEG (92%)"
+      },
+      "input": "image",
+      "output": "bytes"
+    },
+    {
+      "id": "pdf",
+      "name": {
+        "zh": "转为单页 PDF",
+        "en": "Convert to single-page PDF"
+      },
+      "input": "image",
+      "output": "bytes"
+    }
+  ]
+}

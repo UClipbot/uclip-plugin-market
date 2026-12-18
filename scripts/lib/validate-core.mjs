@@ -123,7 +123,8 @@ export function validateManifest(manifest, label = "manifest") {
     assertExactKeys(action, itemApi ? ITEM_ACTION_KEYS : ALLOWED_ACTION_KEYS, actionLabel);
     if (itemApi) {
       assert(
-        action.input === "item" || action.input === "text",
+        action.input === "item" || action.input === "text" ||
+          (action.input === "image" && action.output === "bytes"),
         `${actionLabel}.input is unsupported`,
       );
     }

@@ -637,3 +637,19 @@ test("text tools reject binary, images and unregistered actions", async () => {
     assert.equal((await runTextAction(wasmBytes, 100, "a,b\n1,2")).code, ERR_INVALID_INPUT);
   }
 });
+
+test("JSON preserves keys, string whitespace and large numbers; validation is bounded", async () => {
+  const run = textTool("json");
+  const raw = '{"z":1.2300e-10,"x":" a, b ","x":[true,{},[]],"a":12345678901234567890123}';
+  const pretty = await run("format", raw);
+  assert.ok(pretty.includes('\n  "x": [\n    true,\n    {},\n    []\n  ]'));
+  assert.equal(await run("minify", pretty), raw);
+  const s = '中文\n"\\\t🙂';
+  assert.equal(await run("escape", s), JSON.stringify(s));
+  assert.equal(await run("unescape", JSON.stringify(s)), s);
+  assert.equal(await run("unescape", "[]"), ERR_INVALID_INPUT);
+  assert.equal(await run("format", "{]"), ERR_INVALID_INPUT);
+  assert.equal(await run("validate", "null"), "JSON ✓");
+  assert.match(await run("validate", '{"broken":}'), /^JSON ✗/);
+  assert.equal(await run("format", "[".repeat(97)), ERR_LIMIT_EXCEEDED);
+});

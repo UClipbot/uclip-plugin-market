@@ -12,6 +12,7 @@ Standalone plugin marketplace repository and launch WebAssembly plugins for [UCl
 | `app.uclip.copy-file` (API v2) | `item` | `copy-file` | Copies unmodified text or a full-color PNG as a pasteable file. |
 | `app.uclip.text-cleanup` (API v2) | `text` actions | `join-lines`, `trim-lines`, `remove-empty`, `deduplicate`, `compact-spaces`, `remove-invisible` | Cleans wrapped paragraphs or individual lines, up to 4 MiB. |
 | `app.uclip.table` (API v2) | `text` actions | `to-tsv`, `to-markdown`, `to-csv`, `to-json` | Converts spreadsheet text, CSV, Markdown and flat JSON object arrays, up to 1 MiB and 50,000 cells. |
+| `app.uclip.json` (API v2) | `text` | `format`, `minify`, `escape`, `unescape`, `validate` | Format, minify, validate, quote or unquote JSON without changing numeric literals or key order. Up to 1 MiB. |
 
 The three new plugins work offline. For text records the updated UClip desktop host also offers a separate AI option on the same menu entry. Selection and record translation use the host's configured AI service. Plugins have no access to network, models, credentials or selected text in other applications. See [host integration](PROTOCOL.md#本地工具与宿主-ai).
 

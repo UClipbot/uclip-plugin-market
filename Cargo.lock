@@ -226,6 +226,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "uclip-plugin-json"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "uclip-plugin-sdk",
+]
+
+[[package]]
 name = "uclip-plugin-qr-scanner"
 version = "1.0.0"
 dependencies = [

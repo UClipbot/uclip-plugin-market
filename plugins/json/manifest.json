@@ -1,0 +1,62 @@
+{
+  "apiVersion": 2,
+  "id": "app.uclip.json",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "JSON 工具箱",
+    "en": "JSON Toolkit"
+  },
+  "description": {
+    "zh": "格式化、压缩、校验 JSON，或在原文和 JSON 字符串间转换。保留数字写法和键顺序，输入最多 1 MiB。",
+    "en": "Format, minify, validate, quote or unquote JSON without changing numeric literals or key order. Up to 1 MiB."
+  },
+  "input": "item",
+  "actions": [
+    {
+      "id": "format",
+      "name": {
+        "zh": "格式化 JSON",
+        "en": "Format JSON"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "minify",
+      "name": {
+        "zh": "压缩 JSON",
+        "en": "Minify JSON"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "escape",
+      "name": {
+        "zh": "转义为 JSON 字符串",
+        "en": "Quote as JSON string"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "unescape",
+      "name": {
+        "zh": "还原 JSON 字符串",
+        "en": "Unquote JSON string"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "validate",
+      "name": {
+        "zh": "校验并复制诊断",
+        "en": "Validate and copy diagnostics"
+      },
+      "input": "text",
+      "output": "text"
+    }
+  ]
+}

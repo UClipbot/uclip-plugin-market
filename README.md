@@ -29,7 +29,13 @@ Standalone plugin marketplace repository and launch WebAssembly plugins for [UCl
 | `app.uclip.sql` (API v2) | `text` | `format`, `in-list` | Format generic SQL up to 16 KiB or turn nonblank lines into a single-quoted IN clause. No database access or execution. |
 | `app.uclip.config` (API v2) | `text` | `json`, `yaml`, `toml` | Convert JSON, YAML and TOML configurations up to 64 KiB. Use string keys. Comments are omitted and TOML dates become strings. |
 
-All plugins run offline. UClip provides optional AI processing in the same dialog for supported bundled tools. The redactor sends only a reviewed local preview. For images, AI suggests a preset using dimensions, the presence of transparency and the user's goal. Pixels stay on the device. Plugins have no access to network, models, credentials or selections in other apps. See [host integration](PROTOCOL.md#本地工具与宿主-ai).
+All plugins run offline. UClip provides optional AI processing in the same dialog for supported bundled tools. For JWTs and hashes, AI can explain standard fields or algorithms. These explanations never include the selected text. The redactor sends only a reviewed local preview. For images, AI suggests a preset using dimensions, the presence of transparency and the user's goal. Pixels stay on the device. Plugins have no access to network, models, credentials or selections in other apps. See [host integration](PROTOCOL.md#本地工具与宿主-ai).
+
+## Using the developer tools
+
+Install the desired tools from **Settings → Plugins**. Open the menu on a text record and select a tool. Use the action selector to choose the output format. The local button works offline. For example, the path converter maps `C:\work\file.txt` to `/mnt/c/work/file.txt` in WSL mode. With AI configured, the AI button previews an alternative before copying.
+
+The seven general conversion tools send the full selected text to the configured provider only when you choose AI. Check credentials in configuration files and SQL before sending them. JWT inspection opens a local preview and labels claims as unverified. Hashing uses the exact UTF-8 bytes.
 
 ## Project Structure
 

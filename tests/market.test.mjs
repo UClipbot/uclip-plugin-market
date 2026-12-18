@@ -771,3 +771,16 @@ test("path conversion preserves UNC roots, trailing separators and non-ASCII pat
   assert.equal(await run("wsl","C:relative"),ERR_INVALID_INPUT);
   assert.equal(await run("windows","https://example.org"),ERR_INVALID_INPUT);
 });
+
+test("base conversion is exact for signed 128-bit magnitudes and explicit bases", async () => {
+  const run = textTool("radix");
+  assert.equal(await run("binary","-0xF\n08\n0o7"),"-0b1111\n0b1000\n0b111");
+  assert.equal(await run("decimal","0b1111\n-0"),"15\n0");
+  assert.equal(await run("octal","0xff"),"0o377");
+  assert.equal(await run("hex",String(2n**128n-1n)),"0x"+"F".repeat(32));
+  assert.equal(await run("hex",String(2n**128n)),ERR_LIMIT_EXCEEDED);
+  assert.equal(await run("from-hex","0BEE"),"3054");
+  assert.equal(await run("from-octal","010"),"8");
+  assert.equal(await run("from-binary","101"),"5");
+  for (const s of ["--1","0x+2","0b2","01.7","12\n0xXX"]) assert.equal(await run("decimal",s),ERR_INVALID_INPUT);
+});

@@ -416,6 +416,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "uclip-plugin-radix"
+version = "1.0.0"
+dependencies = [
+ "uclip-plugin-sdk",
+]
+
+[[package]]
 name = "uclip-plugin-redact"
 version = "1.0.0"
 dependencies = [

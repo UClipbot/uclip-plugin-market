@@ -1,0 +1,11 @@
+[package]
+name = "uclip-plugin-radix"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+uclip-plugin-sdk = { path = "../../crates/uclip-plugin-sdk" }

@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/uclip-plugin-sdk",
+    "crates/uclip-patterns",
     "plugins/*",
 ]
 resolver = "2"

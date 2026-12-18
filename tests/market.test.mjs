@@ -675,3 +675,15 @@ test("case conversion handles acronyms, mixed separators and empty lines", async
   assert.equal(await run("constant", "userId"), "USER_ID");
   assert.equal(await run("camel", "---"), ERR_INVALID_INPUT);
 });
+
+test("URL operations preserve unknown and repeated parameters, fragments and surrounding text", async () => {
+  const run = textTool("url");
+  const input = "链接：https://host/a(b)?%75tm_source=1&id=1&id=2&from=app#x。 (HTTP://B/?fbclid=1)";
+  assert.equal(await run("clean", input), "链接：https://host/a(b)?id=1&id=2&from=app#x。 (HTTP://B/)");
+  assert.equal(await run("extract", input), "https://host/a(b)?%75tm_source=1&id=1&id=2&from=app#x\nHTTP://B/?fbclid=1");
+  assert.deepEqual(JSON.parse(await run("query", "https://h/?q=a+b&q=%2B&blank#no")), [["q","a b"],["q","+"],["blank",""]]);
+  assert.equal(await run("encode", "中 +/?"), "%E4%B8%AD%20%2B%2F%3F");
+  assert.equal(await run("decode", "%E4%B8%AD+%2F"), "中+/");
+  for (const bad of ["%", "%GG", "%ff", "%00"]) assert.equal(await run("decode", bad), ERR_INVALID_INPUT);
+  assert.equal(await run("extract", "no link"), ERR_INVALID_INPUT);
+});

@@ -15,6 +15,7 @@ Standalone plugin marketplace repository and launch WebAssembly plugins for [UCl
 | `app.uclip.json` (API v2) | `text` | `format`, `minify`, `escape`, `unescape`, `validate` | Format, minify, validate, quote or unquote JSON without changing numeric literals or key order. Up to 1 MiB. |
 | `app.uclip.timestamp` (API v2) | `text` | `beijing`, `utc`, `seconds`, `millis`, `from-millis` | Convert Unix seconds, milliseconds, UTC and Beijing time, one value per line. Dates without offsets use UTC+08:00. |
 | `app.uclip.naming` (API v2) | `text` | `camel`, `pascal`, `snake`, `kebab`, `constant` | Convert identifiers line by line to camelCase, PascalCase, snake_case, kebab-case or CONSTANT_CASE. |
+| `app.uclip.url` (API v2) | `text` | `clean`, `extract`, `encode`, `decode`, `query` | Strip known tracking keys, extract HTTP(S) links, encode or decode components, and parse ordered query pairs. |
 
 The three new plugins work offline. For text records the updated UClip desktop host also offers a separate AI option on the same menu entry. Selection and record translation use the host's configured AI service. Plugins have no access to network, models, credentials or selected text in other applications. See [host integration](PROTOCOL.md#本地工具与宿主-ai).
 

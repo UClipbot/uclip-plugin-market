@@ -233,6 +233,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "uclip-patterns"
+version = "1.0.0"
+
+[[package]]
 name = "uclip-plugin-base64"
 version = "1.1.0"
 dependencies = [
@@ -304,6 +308,15 @@ name = "uclip-plugin-timestamp"
 version = "1.0.0"
 dependencies = [
  "chrono",
+ "uclip-plugin-sdk",
+]
+
+[[package]]
+name = "uclip-plugin-url"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "uclip-patterns",
  "uclip-plugin-sdk",
 ]
 

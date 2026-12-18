@@ -1,0 +1,13 @@
+[package]
+name = "uclip-plugin-url"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+uclip-plugin-sdk = { path = "../../crates/uclip-plugin-sdk" }
+uclip-patterns = { path = "../../crates/uclip-patterns" }
+serde_json = "=1.0.154"

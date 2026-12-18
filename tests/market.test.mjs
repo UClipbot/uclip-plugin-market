@@ -840,3 +840,14 @@ test("Unicode tools decode exactly one layer and reject invalid Unicode and UTF-
   for(const s of ["\\uD800","\\uDFFF","\\u0000","\\u1x11"]) assert.equal(await run("unescape",s),ERR_INVALID_INPUT);
   for(const s of ["EF","0","GG","00","F 0"]) assert.equal(await run("from-hex",s),ERR_INVALID_INPUT);
 });
+
+test("SQL whitespace formatting retains literals, comments and placeholders; IN lists quote every value",async()=>{
+  const run=textTool("sql");
+  const formatted=await run("format","select name, 'x  y' from t where id = ? and text = 'O''Brien' -- note\norder by name;");
+  assert.ok(formatted.includes("\n"));
+  for(const token of ["'x  y'", "'O''Brien'", "-- note", "?"]) assert.ok(formatted.includes(token),formatted);
+  assert.equal(await run("in-list"," 001 \r\n\nO'Brien\n中\n001"), "IN ('001', 'O''Brien', '中', '001')");
+  assert.equal(await run("in-list","a\\'b"),ERR_INVALID_INPUT);
+  assert.equal(await run("in-list"," \n "),ERR_INVALID_INPUT);
+  assert.equal(await run("format","(".repeat(257)),ERR_LIMIT_EXCEEDED);
+});

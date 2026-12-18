@@ -26,6 +26,7 @@ Standalone plugin marketplace repository and launch WebAssembly plugins for [UCl
 | `app.uclip.jwt` (API v1) | `text` | `inspect` | Preview JWT header, payload and UTC dates locally. Signatures are not verified. Never use this display to authenticate. |
 | `app.uclip.color` (API v2) | `text` | `hex`, `rgb`, `hsl` | Convert HEX, RGB(A) and HSL(A) line by line. Support shorthand hex, percentages, alpha and CSS space-separated forms. |
 | `app.uclip.unicode` (API v2) | `text` | `escape`, `unescape`, `html-encode`, `html-decode`, `utf8-hex`, `from-hex` | Escape or decode Unicode, HTML entities and UTF-8 hex bytes, including UTF-16 surrogate pairs for emoji. |
+| `app.uclip.sql` (API v2) | `text` | `format`, `in-list` | Format generic SQL up to 16 KiB or turn nonblank lines into a single-quoted IN clause. No database access or execution. |
 
 All plugins run offline. UClip provides optional AI processing in the same dialog for supported bundled tools. The redactor sends only a reviewed local preview. For images, AI suggests a preset using dimensions, the presence of transparency and the user's goal. Pixels stay on the device. Plugins have no access to network, models, credentials or selections in other apps. See [host integration](PROTOCOL.md#本地工具与宿主-ai).
 

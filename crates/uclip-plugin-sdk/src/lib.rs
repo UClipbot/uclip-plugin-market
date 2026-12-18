@@ -216,3 +216,46 @@ pub unsafe fn read_item_input<'a>(
     }
     Ok(Item::Png(bytes))
 }
+
+/// Export the v2 ABI for text-only actions with a plugin-specific input budget.
+/// Reject invalid or empty output before the host can copy it.
+#[macro_export]
+macro_rules! text_plugin {
+    ($limit:expr, $transform:path) => {
+        #[no_mangle]
+        pub extern "C" fn uclip_alloc(len: i32) -> i32 {
+            $crate::alloc(len)
+        }
+
+        #[no_mangle]
+        pub extern "C" fn uclip_run(
+            action: i32,
+            ptr: i32,
+            len: i32,
+            width: i32,
+            height: i32,
+        ) -> i64 {
+            if width != 0 || height != 0 || len <= 0 {
+                return $crate::PluginError::InvalidInput.code();
+            }
+            if len as usize > ($limit as usize).min($crate::MAX_ITEM_BYTES) {
+                return $crate::PluginError::LimitExceeded.code();
+            }
+            // SAFETY: The host populated the input returned by uclip_alloc.
+            let input = unsafe { $crate::read_text_input(ptr, len, width, height) };
+            $crate::finish(input.and_then(|text| {
+                if text.contains('\0') {
+                    return Err($crate::PluginError::InvalidInput);
+                }
+                let output: String = $transform(action, text)?;
+                if output.len() > $crate::MAX_ITEM_BYTES {
+                    return Err($crate::PluginError::LimitExceeded);
+                }
+                if output.is_empty() || output.contains('\0') {
+                    return Err($crate::PluginError::InvalidInput);
+                }
+                Ok(output.into_bytes())
+            }))
+        }
+    };
+}

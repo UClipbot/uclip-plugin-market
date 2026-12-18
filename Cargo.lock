@@ -155,6 +155,13 @@ name = "uclip-plugin-sdk"
 version = "1.0.0"
 
 [[package]]
+name = "uclip-plugin-text-cleanup"
+version = "1.0.0"
+dependencies = [
+ "uclip-plugin-sdk",
+]
+
+[[package]]
 name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"

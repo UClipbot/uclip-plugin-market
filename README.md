@@ -10,6 +10,7 @@ Standalone plugin marketplace repository and launch WebAssembly plugins for [UCl
 | `app.uclip.clip-item-encode` | `text` | `qr` (`image`) | Encodes selected UTF-8 text (including Chinese, without truncation) into a grayscale QR image with a 4-module quiet zone and 5 px per module. |
 | `app.uclip.qr-scanner` | `image` | `scan` (`text`) | Scans a single UTF-8 QR code from an 8-bit grayscale image, returning protocol errors when no QR code (`-3`) or multiple QR codes (`-4`) are detected. |
 | `app.uclip.copy-file` (API v2) | `item` | `copy-file` | Copies unmodified text or a full-color PNG as a pasteable file. |
+| `app.uclip.text-cleanup` (API v2) | `text` actions | `join-lines`, `trim-lines`, `remove-empty`, `deduplicate`, `compact-spaces`, `remove-invisible` | Cleans wrapped paragraphs or individual lines, up to 4 MiB. |
 
 ## Project Structure
 

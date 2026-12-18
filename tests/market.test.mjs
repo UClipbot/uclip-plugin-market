@@ -577,3 +577,27 @@ test("copy-file uses the file flag and preserves all text and PNG bytes", async 
   assert.equal((await runImageAction(wasmBytes, 0, 2, 1, png)).code, ERR_INVALID_INPUT);
   assert.equal((await runTextAction(wasmBytes, 0, "a".repeat(22 * 1024 * 1024))).code, ERR_LIMIT_EXCEEDED);
 });
+
+function textTool(name) {
+  const { pkg, wasmBytes } = loadPluginFromDist(`app.uclip.${name}`);
+  assert.ok(pkg.manifest.actions.every(a => a.input === "text" && a.output === "text"));
+  return async (action, text) => {
+    const index = pkg.manifest.actions.findIndex(a => a.id === action);
+    assert.ok(index >= 0);
+    const result = await runTextAction(wasmBytes, index, text);
+    return result.ok ? new TextDecoder("utf-8", {fatal:true}).decode(result.output) : result.code;
+  };
+}
+
+test("cleanup respects paragraphs, whitespace, emoji and first-occurrence order", async () => {
+  const run = textTool("text-cleanup");
+  assert.equal(await run("join-lines", " 中文\n段落。\r\n\r\n\r\nA line\nwrapped\n- List\n- Item"), "中文段落。\n\nA line wrapped\n- List\n- Item");
+  assert.equal(await run("trim-lines", " foo \r\n　中　\n"), "foo\r\n中\n");
+  assert.equal(await run("remove-empty", "\nfoo\r\n \t\n bar"), "foo\r\n bar");
+  assert.equal(await run("deduplicate", "乙\r\n甲\n乙\n丙"), "乙\r\n甲\n丙");
+  assert.equal(await run("compact-spaces", "a   b\t   c　 d"), "a b\t c d");
+  assert.equal(await run("remove-invisible", "\ufeffa\u200bb\u00ad👨‍👧"), "ab👨‍👧");
+  assert.equal(await run("remove-empty", "   \n\t"), ERR_INVALID_INPUT);
+  assert.equal(await run("trim-lines", "a\0b"), ERR_INVALID_INPUT);
+  assert.equal(await run("join-lines", "a".repeat(4 * 1024 * 1024 + 1)), ERR_LIMIT_EXCEEDED);
+});

@@ -966,3 +966,11 @@ test("config preserves exact f64 input and distinguishes a comment from an expli
   }
   assert.equal(await run("json", "{}"), "{}");
 });
+
+test("lists strip the initial BOM and handle unquoted Unicode padding consistently", async () => {
+  const run = textTool("list");
+  assert.equal(await run("json", "\uFEFF[1, 2]"), '["1","2"]');
+  assert.equal(await run("json", "\u3000a\n\u3000b"), '["a","b"]');
+  assert.equal(await run("json", '\uFEFF"a,b"\u3000,\u3000"\u3000c\u3000"'), '["a,b","　c　"]');
+  assert.equal(await run("json", "a\n\nb"), '["a","","b"]');
+});

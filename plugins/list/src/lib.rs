@@ -2,6 +2,11 @@ use serde_json::Value;
 use uclip_plugin_sdk::PluginError::{self, InvalidInput, LimitExceeded};
 uclip_plugin_sdk::text_plugin!(256 * 1024, convert);
 
+// Never trim delimiters or whitespace inside quoted fields.
+fn padding(c: char) -> bool {
+    c.is_whitespace() && !matches!(c, '\r' | '\n')
+}
+
 // Only a quote at the beginning of a field opens a quoted value.
 // Inside a quoted field two adjacent quotes encode one literal quote.
 fn delimited(mut s: &str) -> Result<Vec<String>, PluginError> {
@@ -10,7 +15,7 @@ fn delimited(mut s: &str) -> Result<Vec<String>, PluginError> {
         if fields.len() >= 50000 {
             return Err(LimitExceeded);
         }
-        s = s.trim_start_matches([' ', '\t']);
+        s = s.trim_start_matches(padding);
         let mut value = String::new();
         if let Some(q @ ('\'' | '"')) = s.chars().next() {
             s = &s[1..];
@@ -21,7 +26,7 @@ fn delimited(mut s: &str) -> Result<Vec<String>, PluginError> {
                     value.push(q);
                     s = after;
                 } else {
-                    s = rest.trim_start_matches([' ', '\t']);
+                    s = rest.trim_start_matches(padding);
                     break;
                 }
             }
@@ -43,7 +48,7 @@ fn delimited(mut s: &str) -> Result<Vec<String>, PluginError> {
 }
 
 fn convert(action: i32, input: &str) -> Result<String, PluginError> {
-    let input = input.trim();
+    let input = input.trim_start_matches('\u{feff}').trim();
     if input.is_empty() {
         return Err(InvalidInput);
     }

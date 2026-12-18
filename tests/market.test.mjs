@@ -653,3 +653,15 @@ test("JSON preserves keys, string whitespace and large numbers; validation is bo
   assert.match(await run("validate", '{"broken":}'), /^JSON ✗/);
   assert.equal(await run("format", "[".repeat(97)), ERR_LIMIT_EXCEEDED);
 });
+
+test("timestamps use explicit time zones, detect long milliseconds and reject invalid dates", async () => {
+  const run = textTool("timestamp");
+  assert.equal(await run("beijing", "0"), "1970-01-01 08:00:00.000 +08:00");
+  assert.equal(await run("utc", "1704067200123"), "2024-01-01T00:00:00.123Z");
+  assert.equal(await run("from-millis", "-1"), "1970-01-01 07:59:59.999 +08:00");
+  assert.equal(await run("seconds", "1970-01-01 08:00:00\n1970-01-01T01:00:01+01:00"), "0\n1");
+  assert.equal(await run("millis", "1970-01-01 07:59:59.999 +08:00"), "-1");
+  assert.equal(await run("utc", "2023-02-29"), ERR_INVALID_INPUT);
+  assert.equal(await run("seconds", "2000-01-01\ninvalid"), ERR_INVALID_INPUT);
+  assert.equal(await run("utc", "9223372036854775807"), ERR_INVALID_INPUT);
+});

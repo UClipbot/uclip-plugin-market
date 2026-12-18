@@ -1,0 +1,62 @@
+{
+  "apiVersion": 2,
+  "id": "app.uclip.timestamp",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "时间戳转换",
+    "en": "Timestamp Converter"
+  },
+  "description": {
+    "zh": "按行转换 Unix 秒、毫秒、UTC 和北京时间。无时区日期按北京时间处理。支持 ISO 8601 日期时间，输入最多 64 KiB。",
+    "en": "Convert Unix seconds, milliseconds, UTC and Beijing time, one value per line. Dates without offsets use UTC+08:00."
+  },
+  "input": "item",
+  "actions": [
+    {
+      "id": "beijing",
+      "name": {
+        "zh": "转北京时间（UTC+8）",
+        "en": "Beijing time (UTC+8)"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "utc",
+      "name": {
+        "zh": "转 UTC 时间",
+        "en": "UTC time"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "seconds",
+      "name": {
+        "zh": "转 Unix 秒",
+        "en": "Unix seconds"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "millis",
+      "name": {
+        "zh": "转 Unix 毫秒",
+        "en": "Unix milliseconds"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "from-millis",
+      "name": {
+        "zh": "指定毫秒转北京时间",
+        "en": "Milliseconds to Beijing time"
+      },
+      "input": "text",
+      "output": "text"
+    }
+  ]
+}

@@ -14,6 +14,14 @@
 
 每个插件发布一个扩展名为 `.uclip-plugin` 的 UTF-8 JSON 文件，包含 `manifest`、`sha256`、`wasm`。wasm 为标准有填充的 Base64，sha256 为原始模块字节的 SHA-256 小写十六进制。哈希用于完整性校验，不能证明作者身份。离线索引 `market/index.json` 为 `{"schema":1,"packages":[包对象,...]}`。源代码和构建留在商城，UClip 只需要一份索引快照。两边均应拒绝重复 ID、未知版本和未知能力。
 
+### GitHub 在线索引
+
+桌面版只在打开商城和手动刷新时访问 `https://github.com/UClipbot/uclip-plugin-market/releases/latest/download/market-v1.json`。响应上限 512 KiB。外层 JSON 为 `{"payload":"...","signature":"..."}`，signature 是 Ed25519 签名的标准 Base64 编码。验签对象是解析外层 JSON 后 payload 字符串的 UTF-8 字节，保留原始字符顺序和空白。公钥在客户端构建时指定。
+
+验签通过后，payload 按 `{"schema":1,"tag":"v1.2.3","packages":[{"manifest":{...},"sha256":"..."}]}` 解析。tag 必须是稳定版 SemVer 加前缀 v，插件数为 1 至 32，ID 唯一。索引不携带 Wasm 或下载地址。用户确认时，宿主按已验证的 tag 与 ID 从同仓库的 `releases/download/<tag>/<id>.uclip-plugin` 下载最多 2 MiB，核对完整清单、Wasm 哈希及运行时限制。保存前再次核对用户选择的目标摘要和本机已安装摘要。仅提供比已安装和内置版本都新的在线升级，保留兼容快捷键和启停状态。签名索引仅保留在当前会话，安装完成的插件持久化到本机。
+
+### 包清单
+
 v1 清单示例如下。插件名、描述和动作名均为纯文本。动作数组从零开始编号，同一插件的所有动作共享一种输入类型。输入可以是 `text` 或 `image`，输出也可以是这两种类型中的一种。
 
 ```json

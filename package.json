@@ -7,6 +7,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "validate": "node scripts/validate.mjs",
-    "test": "node --test tests/market.test.mjs"
+    "test": "node --test tests/market.test.mjs tests/release.test.mjs",
+    "market:key": "node scripts/release.mjs keygen",
+    "market:sign": "node scripts/release.mjs sign"
   }
 }

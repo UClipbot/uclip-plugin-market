@@ -86,3 +86,19 @@ cargo fmt
 Create a Rust cdylib in `plugins/<name>/` with a `manifest.json` next to its Cargo.toml. Follow [the ABI and limits](PROTOCOL.md) and use the SDK in `crates/uclip-plugin-sdk`. Update Cargo.lock with `cargo check --workspace --target wasm32-unknown-unknown`. The build discovers the cdylibs through Cargo metadata. Run `npm run build && npm test` to check the packages.
 
 The combined catalog requires a desktop build that supports v2 image-only actions. For local testing, import a package with a new ID in UClip under **Settings → Plugin Market**. The bundled catalog reserves its IDs. To refresh the offline catalog of a sibling UClip checkout, copy `market/index.json` to `../uclip/src-tauri/plugin-market/index.json` and rebuild UClip. Increment the plugin version for a bundled update. Installed packages remain pinned until the user accepts the update.
+
+## Publish a signed GitHub release
+
+UClip checks the latest stable release for `market-v1.json`. This small signed index contains the release tag, plugin manifests and Wasm hashes. UClip downloads an individual `.uclip-plugin` asset from that tag when the user chooses to install or update it. The offline `market/index.json` keeps its original format.
+
+### One-time publisher setup
+
+1. Generate a dedicated Ed25519 key pair on a trusted machine with `npm run market:key -- /secure/path/market.pem`. Use a new file outside the checkout. Keep the private PEM backed up and private. The command prints only the public value.
+2. Store the PEM contents as the Actions secret `UCLIP_MARKET_SIGNING_KEY` in **UClipbot/uclip-plugin-market** only. Set the Actions variable `UCLIP_MARKET_PUBLIC_KEY` to the printed Base64 value in **both** repositories. Restrict who can push release tags.
+3. Build and distribute UClip with that public key. A key rotation requires distributing an updated client. Clients built without the key retain the offline catalog.
+
+### Publish an update
+
+1. Increment each changed plugin's manifest version. Run `npm run build && npm test` and commit the reviewed source, `dist/` and `market/index.json` together on main.
+2. When ready to publish, push a fresh stable `vMAJOR.MINOR.PATCH` tag pointing at that commit. The market tag is independent of application and individual plugin versions.
+3. The market workflow verifies ancestry, validates and tests the tagged artifacts, checks the signing key against the configured public key, and publishes the index and those exact packages together. Inspect the resulting release and open Plugin Market on a configured client. A normal branch push does not publish anything.

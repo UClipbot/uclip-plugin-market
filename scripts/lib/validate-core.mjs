@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const PROTOCOL_SCHEMA = 1;
-export const PROTOCOL_API_VERSION = 1;
+export const PROTOCOL_API_VERSION = 2;
 export const MAX_WASM_BYTES = 1024 * 1024; // 1 MiB
 export const MAX_INDEX_BYTES = 4 * 1024 * 1024; // 4 MiB
 
@@ -21,6 +21,7 @@ const ALLOWED_MANIFEST_KEYS = new Set([
   "actions",
 ]);
 const ALLOWED_ACTION_KEYS = new Set(["id", "name", "output"]);
+const ITEM_ACTION_KEYS = new Set([...ALLOWED_ACTION_KEYS, "input"]);
 const ALLOWED_LOCALE_KEYS = new Set(["zh", "en"]);
 
 const REQUIRED_EXPORTS = [
@@ -83,9 +84,10 @@ export function validateManifest(manifest, label = "manifest") {
   assertPlainObject(manifest, label);
   assertExactKeys(manifest, ALLOWED_MANIFEST_KEYS, label);
 
+  const itemApi = manifest.apiVersion === PROTOCOL_API_VERSION;
   assert(
-    manifest.apiVersion === PROTOCOL_API_VERSION,
-    `${label}.apiVersion must be ${PROTOCOL_API_VERSION}, got ${String(manifest.apiVersion)}`,
+    manifest.apiVersion === 1 || itemApi,
+    `${label}.apiVersion must be 1 or 2, got ${String(manifest.apiVersion)}`,
   );
   assert(
     typeof manifest.id === "string" &&
@@ -103,8 +105,8 @@ export function validateManifest(manifest, label = "manifest") {
   validateLocalizedText(manifest.name, `${label}.name`);
   validateLocalizedText(manifest.description, `${label}.description`, 800);
   assert(
-    typeof manifest.input === "string" && ALLOWED_IO_TYPES.has(manifest.input),
-    `${label}.input "${String(manifest.input)}" is unsupported (expected "text" or "image")`,
+    itemApi ? manifest.input === "item" : ALLOWED_IO_TYPES.has(manifest.input),
+    `${label}.input "${String(manifest.input)}" is unsupported for API v${manifest.apiVersion}`,
   );
 
   assert(
@@ -118,7 +120,13 @@ export function validateManifest(manifest, label = "manifest") {
   manifest.actions.forEach((action, index) => {
     const actionLabel = `${label}.actions[${index}]`;
     assertPlainObject(action, actionLabel);
-    assertExactKeys(action, ALLOWED_ACTION_KEYS, actionLabel);
+    assertExactKeys(action, itemApi ? ITEM_ACTION_KEYS : ALLOWED_ACTION_KEYS, actionLabel);
+    if (itemApi) {
+      assert(
+        action.input === "item" || action.input === "text",
+        `${actionLabel}.input is unsupported`,
+      );
+    }
     assert(
       typeof action.id === "string" &&
         action.id.length <= 96 &&
@@ -132,8 +140,10 @@ export function validateManifest(manifest, label = "manifest") {
     seenActionIds.add(action.id);
     validateLocalizedText(action.name, `${actionLabel}.name`, 120);
     assert(
-      typeof action.output === "string" && ALLOWED_IO_TYPES.has(action.output),
-      `${actionLabel}.output "${String(action.output)}" is unsupported (expected "text" or "image")`,
+      itemApi
+        ? action.output === "text" || action.output === "bytes"
+        : ALLOWED_IO_TYPES.has(action.output),
+      `${actionLabel}.output "${String(action.output)}" is unsupported for API v${manifest.apiVersion}`,
     );
   });
 }

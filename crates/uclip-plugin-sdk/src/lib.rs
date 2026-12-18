@@ -176,3 +176,43 @@ pub fn finish(result: Result<Vec<u8>, PluginError>) -> i64 {
         Err(err) => err.code(),
     }
 }
+
+/// The v2 host serializes full-color images as PNG instead of v1 grayscale rows.
+pub enum Item<'a> {
+    Text(&'a str),
+    Png(&'a [u8]),
+}
+
+pub const MAX_ITEM_BYTES: usize = 22 * 1024 * 1024;
+
+/// Read a v2 item. The host creates the PNG, so only check the signature and
+/// dimensions against the ABI arguments here, without decompressing it.
+///
+/// # Safety
+/// The caller must guarantee that `ptr` and `len` refer to readable Wasm memory.
+pub unsafe fn read_item_input<'a>(
+    ptr: i32,
+    len: i32,
+    width: i32,
+    height: i32,
+) -> Result<Item<'a>, PluginError> {
+    if len <= 0 {
+        return Err(PluginError::InvalidInput);
+    }
+    if len > MAX_ITEM_BYTES as i32 {
+        return Err(PluginError::LimitExceeded);
+    }
+    if width == 0 && height == 0 {
+        return read_text_input(ptr, len, width, height).map(Item::Text);
+    }
+    let bytes = read_input_bytes(ptr, len)?;
+    if width <= 0
+        || height <= 0
+        || !bytes.starts_with(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR")
+        || bytes.get(16..20) != Some(&width.to_be_bytes())
+        || bytes.get(20..24) != Some(&height.to_be_bytes())
+    {
+        return Err(PluginError::InvalidInput);
+    }
+    Ok(Item::Png(bytes))
+}

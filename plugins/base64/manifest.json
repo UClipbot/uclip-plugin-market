@@ -1,0 +1,53 @@
+{
+  "apiVersion": 2,
+  "id": "app.uclip.base64",
+  "version": "1.1.0",
+  "author": "UClip",
+  "name": {
+    "zh": "Base64 编解码",
+    "en": "Base64 Codec"
+  },
+  "description": {
+    "zh": "支持 Base64、Base64URL 和 Data URL。原文或 PNG 最多 16 MiB，编码文本最多 22 MiB。解码后复制文本、图片或文件。",
+    "en": "Encode up to 16 MiB of text or PNG as Base64, Base64URL or a data URL. Decode up to 22 MiB of encoded text and copy the result as text, an image or a file."
+  },
+  "input": "item",
+  "actions": [
+    {
+      "id": "encode",
+      "name": { "zh": "编码为 Base64", "en": "Encode as Base64" },
+      "input": "item",
+      "output": "text"
+    },
+    {
+      "id": "decode",
+      "name": { "zh": "Base64 解码", "en": "Decode Base64" },
+      "input": "text",
+      "output": "bytes"
+    },
+    {
+      "id": "decode-file",
+      "name": { "zh": "Base64 解码为文件", "en": "Decode Base64 as file" },
+      "input": "text",
+      "output": "bytes"
+    },
+    {
+      "id": "encode-url",
+      "name": { "zh": "编码为 Base64URL", "en": "Encode as Base64URL" },
+      "input": "item",
+      "output": "text"
+    },
+    {
+      "id": "encode-data-url",
+      "name": { "zh": "编码为 Data URL", "en": "Encode as data URL" },
+      "input": "item",
+      "output": "text"
+    },
+    {
+      "id": "decode-text",
+      "name": { "zh": "Base64 解码为文本", "en": "Decode Base64 as text" },
+      "input": "text",
+      "output": "text"
+    }
+  ]
+}

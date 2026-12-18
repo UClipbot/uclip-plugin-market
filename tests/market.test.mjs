@@ -217,7 +217,7 @@ test("validator rejects duplicate IDs, unknown versions, unknown capabilities, b
 
   // Unknown apiVersion
   const badApi = structuredClone(encoderPkg);
-  badApi.manifest.apiVersion = 2;
+  badApi.manifest.apiVersion = 3;
   assert.throws(() => validatePackageObject(badApi), /apiVersion must be 1/i);
 
   // Unknown input capability
@@ -409,4 +409,157 @@ test("qr-scanner error cases: invalid input, not found (-3), and multiple QR cod
     ),
     { ok: false, code: ERR_MULTIPLE_QR_CODES },
   );
+});
+
+test("Base64 v2 actions are scoped to one item and cannot be declared in v1", () => {
+  const { pkg } = loadPluginFromDist("app.uclip.base64");
+  assert.equal(pkg.manifest.apiVersion, 2);
+  assert.equal(pkg.manifest.input, "item");
+  assert.deepEqual(pkg.manifest.actions.map(({ id, input, output }) => [id, input, output]), [
+    ["encode", "item", "text"],
+    ["decode", "text", "bytes"],
+    ["decode-file", "text", "bytes"],
+    ["encode-url", "item", "text"],
+    ["encode-data-url", "item", "text"],
+    ["decode-text", "text", "text"],
+  ]);
+
+  for (const mutate of [
+    (m) => { m.apiVersion = 1; },
+    (m) => { m.input = "file"; },
+    (m) => { delete m.actions[0].input; },
+    (m) => { m.actions[0].input = "files"; },
+    (m) => { m.actions[0].output = "image"; },
+    (m) => { m.actions[1].path = "/tmp"; },
+  ]) {
+    const invalid = structuredClone(pkg);
+    mutate(invalid.manifest);
+    assert.throws(() => validatePackageObject(invalid), /unsupported|missing|required|unknown/);
+  }
+  const v1 = loadPluginFromDist("app.uclip.clip-item-encode").pkg;
+  v1.manifest.actions[0].output = "bytes";
+  assert.throws(() => validatePackageObject(v1), /unsupported/);
+});
+
+test("Base64 encodes exact UTF-8 and color PNG bytes and decodes standard and URL-safe input", async () => {
+  const { wasmBytes } = loadPluginFromDist("app.uclip.base64");
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPgUXSqBwABmwDv/6NqnAAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  for (const source of [Buffer.from("  你好 🚀\r\n"), Buffer.from("a"), Buffer.from("ab"), png]) {
+    const encoded = source === png
+      ? await runImageAction(wasmBytes, 0, 1, 1, png)
+      : await runWasmAction(wasmBytes, { action: 0, inputBytes: source });
+    assert.equal(encoded.ok, true);
+    const expected = source.toString("base64");
+    assert.equal(Buffer.from(encoded.output).toString(), expected);
+    for (const text of [
+      expected,
+      source.toString("base64url"),
+      " \t" + expected.match(/.{1,4}/g).join("\r\n") + " ",
+      "data:" + (source === png ? "image/png" : "text/plain;charset=UTF-8") + ";base64," + expected,
+    ]) {
+      const result = await runTextAction(wasmBytes, 1, text);
+      assert.equal(result.ok, true);
+      assert.deepEqual(Buffer.from(result.output), Buffer.concat([Buffer.from([0]), source]));
+    }
+  }
+  const binary = Buffer.from([0xff, 0xfe, 0, 1, 2, 3, 4]);
+  const data = binary.toString("base64");
+  for (const [action, text] of [[2, data], [1, "data:application/octet-stream;base64," + data]]) {
+    const file = await runTextAction(wasmBytes, action, text);
+    assert.deepEqual(Buffer.from(file.output), Buffer.concat([Buffer.from([1]), binary]));
+  }
+});
+
+test("Base64 rejects bad envelopes, malformed data, wrong item types and oversized payloads", async () => {
+  const { wasmBytes } = loadPluginFromDist("app.uclip.base64");
+  const invalid = { ok: false, code: ERR_INVALID_INPUT };
+  for (const value of ["", "  ", "A", "AA=", "AQ===", "AA=A", "AB==", "A?CC", "A+_A",
+    "data:text/plain,QQ==", "data:;base64,", "data:;base64", "中文", "data:text;base64,QQ==",
+    "data:;base64;base64,QQ==", "data:;base64,QQ%3", "data:;base64,QQ%ZZ", "QQ%3D%3D"]) {
+    assert.deepEqual(await runTextAction(wasmBytes, 1, value), invalid, value);
+  }
+  assert.deepEqual(await runTextAction(wasmBytes, 6, "abc"), invalid);
+  assert.deepEqual(await runTextAction(wasmBytes, 0, ""), invalid);
+  assert.deepEqual(await runTextAction(wasmBytes, 0, "abc", 1, 1), invalid);
+  assert.deepEqual(await runTextAction(wasmBytes, 1, "YQ==", 1, 1), invalid);
+  assert.deepEqual(await runWasmAction(wasmBytes, { action: 0, inputBytes: Buffer.from([255]) }), invalid);
+});
+
+test("Base64URL and data URL encode losslessly with item-specific headers", async () => {
+  const { wasmBytes } = loadPluginFromDist("app.uclip.base64");
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPgUXSqBwABmwDv/6NqnAAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  for (const source of [Buffer.from("a"), Buffer.from("ab"), Buffer.from(" 你好 🌍\r\n"), png]) {
+    const isImage = source === png;
+    const prefix = isImage ? "data:image/png;base64," : "data:text/plain;charset=utf-8;base64,";
+    for (const [action, expected] of [
+      [3, source.toString("base64url")],
+      [4, prefix + source.toString("base64")],
+    ]) {
+      const result = await runWasmAction(wasmBytes, {
+        action, inputBytes: source, width: +isImage, height: +isImage,
+      });
+      assert.equal(Buffer.from(result.output).toString(), expected);
+      const decoded = await runTextAction(wasmBytes, 1, expected);
+      assert.deepEqual(Buffer.from(decoded.output), Buffer.concat([Buffer.from([0]), source]));
+    }
+  }
+  for (const action of [1, 2, 5]) {
+    assert.deepEqual(await runImageAction(wasmBytes, action, 1, 1, png), {
+      ok: false, code: ERR_INVALID_INPUT,
+    });
+  }
+  const escaped = await runTextAction(wasmBytes, 1, "DATA:;BASE64,+%2f%0A8%3d");
+  assert.deepEqual([...escaped.output], [0, 0xfb, 0xff]);
+});
+
+test("decode as text overrides file hints, preserves whitespace and rejects binary data", async () => {
+  const { wasmBytes } = loadPluginFromDist("app.uclip.base64");
+  const source = Buffer.from("%PDF-1.7\t\r\n 你好 🌍\n");
+  const url = "data:APPLICATION/OCTET-STREAM;name=report.pdf;BASE64," +
+    encodeURIComponent(source.toString("base64"));
+  assert.equal((await runTextAction(wasmBytes, 1, url)).output[0], 1);
+  for (const text of [url, source.toString("base64url"), source.toString("base64")]) {
+    const result = await runTextAction(wasmBytes, 5, text);
+    assert.deepEqual(Buffer.from(result.output), source);
+  }
+  for (const bytes of [Buffer.from([255]), Buffer.from("a\0b"), Buffer.from("\x1b[31m"), Buffer.from("\u0081")]) {
+    const encoded = bytes.toString("base64");
+    assert.deepEqual(await runTextAction(wasmBytes, 5, encoded), { ok: false, code: ERR_INVALID_INPUT });
+    const file = await runTextAction(wasmBytes, 2, encoded);
+    assert.deepEqual(Buffer.from(file.output), Buffer.concat([Buffer.from([1]), bytes]));
+  }
+});
+
+test("Base64 round-trips 16 MiB and rejects oversized raw and encoded inputs", async () => {
+  const { wasmBytes } = loadPluginFromDist("app.uclip.base64");
+  const rawLimit = 16 * 1024 * 1024;
+  const textLimit = 22 * 1024 * 1024;
+  const source = Buffer.alloc(rawLimit, "x");
+  const tooLarge = { ok: false, code: ERR_LIMIT_EXCEEDED };
+  for (const action of [0, 3, 4]) {
+    const result = await runWasmAction(wasmBytes, { action, inputBytes: source });
+    const prefix = action === 4 ? "data:text/plain;charset=utf-8;base64," : "";
+    const encoded = prefix + source.toString(action === 3 ? "base64url" : "base64");
+    assert.ok(Buffer.from(result.output).equals(Buffer.from(encoded)));
+    const decoded = await runWasmAction(wasmBytes, { action: 5, inputBytes: result.output });
+    assert.ok(Buffer.from(decoded.output).equals(source));
+    assert.deepEqual(await runTextAction(wasmBytes, action, "x".repeat(rawLimit + 1)), tooLarge);
+  }
+  const body = source.toString("base64");
+  const folded = body.slice(0, 4) + " ".repeat(textLimit - body.length) + body.slice(4);
+  const file = await runTextAction(wasmBytes, 2, folded);
+  assert.equal(file.output[0], 1);
+  assert.ok(Buffer.from(file.output.subarray(1)).equals(source));
+  assert.deepEqual(await runTextAction(wasmBytes, 1, folded + " "), tooLarge);
+  // The padded encoded lengths of 16 MiB and 16 MiB + 1 coincide.
+  const oversized = Buffer.alloc(rawLimit + 1, "x").toString("base64");
+  for (const action of [1, 2, 5]) {
+    assert.deepEqual(await runTextAction(wasmBytes, action, oversized), tooLarge);
+  }
 });

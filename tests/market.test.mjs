@@ -697,3 +697,13 @@ test("extraction retains source order and checks IP syntax", async () => {
   assert.equal(await run("links", "访问：https://a.test/x。"), "https://a.test/x");
   assert.equal(await run("emails", "none"), ERR_INVALID_INPUT);
 });
+
+test("redaction uses the preview ABI and masks common credential and contact formats", async () => {
+  const { pkg, wasmBytes } = loadPluginFromDist("app.uclip.redact");
+  assert.equal(pkg.manifest.apiVersion, 1);
+  const source = '邮箱:a+b@example.org 手机13812345678 11010119900307123X\nAuthorization: Bearer abc.def\npassword="two words" token=x&keep=ok\nsk-sampletoken123';
+  const output = await runTextAction(wasmBytes, 0, source);
+  assert.equal(new TextDecoder().decode(output.output), '邮箱:[EMAIL] 手机[PHONE] [ID]\nAuthorization: [REDACTED]\npassword=[REDACTED] token=[REDACTED]&keep=ok\n[REDACTED]');
+  assert.equal((await runTextAction(wasmBytes, 0, "a".repeat(65537))).code, ERR_LIMIT_EXCEEDED);
+  assert.equal((await runTextAction(wasmBytes, 1, source)).code, ERR_INVALID_INPUT);
+});

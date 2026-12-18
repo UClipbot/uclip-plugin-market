@@ -1,0 +1,13 @@
+[package]
+name = "uclip-plugin-redact"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+uclip-plugin-sdk = { path = "../../crates/uclip-plugin-sdk" }
+uclip-patterns = { path = "../../crates/uclip-patterns" }
+regex-lite = "=0.1.9"

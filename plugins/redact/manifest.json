@@ -1,0 +1,25 @@
+{
+  "apiVersion": 1,
+  "id": "app.uclip.redact",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "隐私脱敏",
+    "en": "Privacy Redactor"
+  },
+  "description": {
+    "zh": "本地遮盖常见手机号、身份证号、邮箱、令牌和密码，预览后再复制。规则可能遗漏信息，请人工复查。上限 64 KiB。",
+    "en": "Mask common phone numbers, ID numbers, emails and credentials locally. Review the preview for missed details before copying."
+  },
+  "input": "text",
+  "actions": [
+    {
+      "id": "mask",
+      "name": {
+        "zh": "脱敏并预览",
+        "en": "Mask and preview"
+      },
+      "output": "text"
+    }
+  ]
+}

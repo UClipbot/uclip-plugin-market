@@ -302,6 +302,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "uclip-plugin-redact"
+version = "1.0.0"
+dependencies = [
+ "regex-lite",
+ "uclip-patterns",
+ "uclip-plugin-sdk",
+]
+
+[[package]]
 name = "uclip-plugin-sdk"
 version = "1.0.0"
 

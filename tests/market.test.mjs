@@ -851,3 +851,25 @@ test("SQL whitespace formatting retains literals, comments and placeholders; IN 
   assert.equal(await run("in-list"," \n "),ERR_INVALID_INPUT);
   assert.equal(await run("format","(".repeat(257)),ERR_LIMIT_EXCEEDED);
 });
+
+test("configuration formats preserve nested structure and reject lossy conversions",async()=>{
+  const run=textTool("config");
+  const sample={name:"中文🙂",server:{port:8080,ids:["001","002"],active:true,ratio:1.5}};
+  const json=JSON.stringify(sample);
+  const yaml=await run("yaml",json);
+  assert.match(yaml,/server:/);
+  const toml=await run("toml",yaml);
+  assert.match(toml,/\[server\]/);
+  assert.deepEqual(JSON.parse(await run("json",toml)),sample);
+  assert.deepEqual(JSON.parse(await run("json",await run("yaml",toml))),sample);
+  assert.deepEqual(JSON.parse(await run("json",await run("toml",json))),sample);
+  assert.equal(JSON.parse(await run("json","when = 2025-02-03")).when,"2025-02-03");
+  assert.deepEqual(JSON.parse(await run("json","[1,2]")),[1,2]);
+  for (const s of ['{"a":null}',"[1,2]","x: [1, null]","a: 1\na: 2",'{"a":1,"a":2}',"1: x","broken","x: .inf"]) {
+    assert.equal(await run("toml",s),ERR_INVALID_INPUT,s);
+  }
+  assert.equal(await run("json",'{"id":12345678901234567890123}'),ERR_INVALID_INPUT);
+  assert.match(await run("json",'{"id":18446744073709551615}'),/18446744073709551615/);
+  assert.match(await run("yaml",'{"name":"\\uD83D\\uDE42"}'),/🙂/u);
+  assert.equal(await run("json","[".repeat(50)+"1"+"]".repeat(50)),ERR_LIMIT_EXCEEDED);
+});

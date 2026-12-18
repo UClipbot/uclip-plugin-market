@@ -38,21 +38,17 @@ function pluginWorkspace() {
 }
 
 function buildWasmPlugins() {
-  execFileSync(
-    "cargo",
-    [
-      "build",
-      "--locked",
-      "--workspace",
-      "--release",
-      "--target",
-      "wasm32-unknown-unknown",
-    ],
-    {
-      cwd: rootDir,
-      stdio: "inherit",
-    },
-  );
+  // TOML enables additional serde_core features, while the other JSON
+  // tools require arbitrary_precision. Keep the config build isolated so
+  // Cargo feature unification cannot change existing package digests.
+  const config = "uclip-plugin-config";
+  for (const packages of [["--workspace", "--exclude", config], ["-p", config]]) {
+    execFileSync(
+      "cargo",
+      ["build", "--locked", ...packages, "--release", "--target", "wasm32-unknown-unknown"],
+      { cwd: rootDir, stdio: "inherit" },
+    );
+  }
 }
 
 function packagePlugins() {

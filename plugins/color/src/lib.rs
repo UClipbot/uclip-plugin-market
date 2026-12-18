@@ -130,10 +130,13 @@ fn convert(action: i32, input: &str) -> Result<String, PluginError> {
                     } else {
                         4. + (r - g) / d
                     };
-                    (
-                        (sector * 60.).rem_euclid(360.),
-                        d / (1. - (2. * l - 1.).abs()),
-                    )
+                    // Avoid cancellation for decimal channels near black or white.
+                    let scale = if l <= 0.5 {
+                        hi + lo
+                    } else {
+                        (1. - hi) + (1. - lo)
+                    };
+                    ((sector * 60.).rem_euclid(360.), d / scale)
                 };
                 css(
                     "hsl",

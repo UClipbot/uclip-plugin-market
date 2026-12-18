@@ -873,3 +873,10 @@ test("configuration formats preserve nested structure and reject lossy conversio
   assert.match(await run("yaml",'{"name":"\\uD83D\\uDE42"}'),/🙂/u);
   assert.equal(await run("json","[".repeat(50)+"1"+"]".repeat(50)),ERR_LIMIT_EXCEEDED);
 });
+
+test("HSL remains finite for near-black and near-white fractional colors",async()=>{
+  const run=textTool("color");
+  for (const [rgb,hex] of [["rgb(1e-30,0,0)", "#000000"], ["rgb(255,254.99999999999997,255)", "#FFFFFF"]]){
+    assert.equal(await run("hex",await run("hsl",rgb)),hex);
+  }
+});

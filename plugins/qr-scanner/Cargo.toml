@@ -1,0 +1,12 @@
+[package]
+name = "uclip-plugin-qr-scanner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rqrr = { version = "=0.10.1", default-features = false }
+uclip-plugin-sdk = { path = "../../crates/uclip-plugin-sdk" }

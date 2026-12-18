@@ -1,0 +1,12 @@
+{
+  "name": "uclip-plugin-market",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone plugin marketplace and launch Wasm plugins for UClip",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test tests/market.test.mjs"
+  }
+}

@@ -1,0 +1,18 @@
+[workspace]
+members = [
+    "crates/uclip-plugin-sdk",
+    "plugins/*",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+version = "1.0.0"
+
+[profile.release]
+lto = true
+strip = true
+panic = "abort"
+opt-level = "s"
+codegen-units = 1

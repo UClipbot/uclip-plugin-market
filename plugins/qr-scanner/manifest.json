@@ -1,0 +1,25 @@
+{
+  "apiVersion": 1,
+  "id": "app.uclip.qr-scanner",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "二维码扫描",
+    "en": "QR Scanner"
+  },
+  "description": {
+    "zh": "从选中的图片记录或当前屏幕识别二维码，提取文本",
+    "en": "Read a QR code from the selected image or the screen"
+  },
+  "input": "image",
+  "actions": [
+    {
+      "id": "scan",
+      "name": {
+        "zh": "扫描二维码",
+        "en": "Scan QR Code"
+      },
+      "output": "text"
+    }
+  ]
+}

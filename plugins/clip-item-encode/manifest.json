@@ -1,0 +1,25 @@
+{
+  "apiVersion": 1,
+  "id": "app.uclip.clip-item-encode",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "文本转二维码",
+    "en": "Clip Item Encode"
+  },
+  "description": {
+    "zh": "将选中记录的完整文本生成一张二维码图片",
+    "en": "Encode selected UTF-8 text into a QR code image"
+  },
+  "input": "text",
+  "actions": [
+    {
+      "id": "qr",
+      "name": {
+        "zh": "生成二维码",
+        "en": "Generate QR Code"
+      },
+      "output": "image"
+    }
+  ]
+}

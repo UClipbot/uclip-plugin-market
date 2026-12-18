@@ -1,0 +1,58 @@
+# UClip Plugin Market
+
+Standalone plugin marketplace repository and launch WebAssembly plugins for [UClip](PROTOCOL.md), strictly implementing UClip Plugin Protocol v1 (`PROTOCOL.md`).
+
+## Launch Plugins
+
+| Plugin ID | Input | Actions | Description |
+| --- | --- | --- | --- |
+| `app.uclip.clip-item-encode` | `text` | `qr` (`image`) | Encodes selected UTF-8 text (including Chinese, without truncation) into a grayscale QR image with a 4-module quiet zone and 5 px per module. |
+| `app.uclip.qr-scanner` | `image` | `scan` (`text`) | Scans a single UTF-8 QR code from an 8-bit grayscale image, returning protocol errors when no QR code (`-3`) or multiple QR codes (`-4`) are detected. |
+
+## Project Structure
+
+- `PROTOCOL.md`: Authoritative UClip plugin protocol v1 specification.
+- `crates/uclip-plugin-sdk/`: Shared Rust SDK implementing the zero-import Wasm ABI (`uclip_alloc`, input/output encoding, error codes).
+- `plugins/clip-item-encode/`: `app.uclip.clip-item-encode` cdylib crate and bilingual `manifest.json`.
+- `plugins/qr-scanner/`: `app.uclip.qr-scanner` cdylib crate and bilingual `manifest.json`.
+- `scripts/`: Zero-dependency Node.js build and validation scripts.
+- `tests/`: End-to-end tests that validate artifacts and instantiate real Wasm modules.
+- `dist/*.uclip-plugin`: Packaged plugin artifacts (`{ manifest, sha256, wasm }`).
+- `market/index.json`: Offline marketplace index (`{ schema: 1, packages: [...] }`).
+
+## Prerequisites
+
+- Rust toolchain with the `wasm32-unknown-unknown` target installed (`rustup target add wasm32-unknown-unknown`).
+- Node.js 22+ (no external npm packages required).
+
+## Commands
+
+Build release Wasm plugins, generate `dist/*.uclip-plugin` and `market/index.json`, and run validation:
+
+```bash
+npm run build
+```
+
+Validate existing `dist/*.uclip-plugin` packages and `market/index.json` (schema, bilingual manifests, SHA-256 integrity, zero Wasm imports, required exports, `<= 1 MiB` per Wasm module, `<= 4 MiB` index):
+
+```bash
+npm run validate
+```
+
+Run tests (artifact validation, negative schema/import checks, and real Wasm round-trip + error-path execution):
+
+```bash
+npm test
+```
+
+Format Rust sources:
+
+```bash
+cargo fmt
+```
+
+## Adding a plugin
+
+Create a Rust cdylib in `plugins/<name>/` with a `manifest.json` next to its Cargo.toml. Follow [the ABI and limits](PROTOCOL.md) and use the SDK in `crates/uclip-plugin-sdk`. Update Cargo.lock with `cargo check --workspace --target wasm32-unknown-unknown`. The build discovers the cdylibs through Cargo metadata. Run `npm run build && npm test` to check the packages.
+
+For local testing, import a package with a new ID in UClip under **Settings → Plugin Market**. The bundled catalog reserves its IDs. To refresh the offline catalog of a sibling UClip checkout, copy `market/index.json` to `../uclip/src-tauri/plugin-market/index.json` and rebuild UClip. Increment the plugin version for a bundled update. Installed packages remain pinned until the user accepts the update.

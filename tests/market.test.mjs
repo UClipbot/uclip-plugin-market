@@ -687,3 +687,13 @@ test("URL operations preserve unknown and repeated parameters, fragments and sur
   for (const bad of ["%", "%GG", "%ff", "%00"]) assert.equal(await run("decode", bad), ERR_INVALID_INPUT);
   assert.equal(await run("extract", "no link"), ERR_INVALID_INPUT);
 });
+
+test("extraction retains source order and checks IP syntax", async () => {
+  const run = textTool("extract");
+  assert.equal(await run("emails", "邮箱：a+b@test.org. c@x.cn"), "a+b@test.org\nc@x.cn");
+  assert.equal(await run("phones", "手机13812345678；98765432109876 189-1234-5678"), "13812345678\n189-1234-5678");
+  assert.equal(await run("ips", "127.0.0.1:8080 300.256.2.2 [::1]:443 2001:db8::1"), "127.0.0.1\n::1\n2001:db8::1");
+  assert.equal(await run("numbers", "abc-0.8e-3，005 +20"), "-0.8e-3\n005\n+20");
+  assert.equal(await run("links", "访问：https://a.test/x。"), "https://a.test/x");
+  assert.equal(await run("emails", "none"), ERR_INVALID_INPUT);
+});

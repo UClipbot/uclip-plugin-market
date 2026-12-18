@@ -259,3 +259,33 @@ macro_rules! text_plugin {
         }
     };
 }
+
+/// Transform nonblank lines independently. Preserve blank lines and line endings.
+/// An invalid line rejects the entire operation before anything is copied.
+pub fn map_lines(
+    input: &str,
+    mut run: impl FnMut(&str) -> Result<String, PluginError>,
+) -> Result<String, PluginError> {
+    let mut output = String::new();
+    let mut changed = false;
+    for line in input.split_inclusive('\n') {
+        let body = line
+            .strip_suffix("\r\n")
+            .or_else(|| line.strip_suffix('\n'))
+            .unwrap_or(line);
+        if body.trim().is_empty() {
+            output.push_str(body);
+        } else {
+            output.push_str(&run(body)?);
+            changed = true;
+        }
+        output.push_str(&line[body.len()..]);
+        if output.len() > MAX_ITEM_BYTES {
+            return Err(PluginError::LimitExceeded);
+        }
+    }
+    if !changed {
+        return Err(PluginError::InvalidInput);
+    }
+    Ok(output)
+}

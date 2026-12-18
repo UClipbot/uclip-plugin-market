@@ -759,3 +759,15 @@ test("lists round-trip quoted delimiters, apostrophes, Unicode and empty values"
   for (const s of ['"unfinished', '"a"b', "[{}]"]) assert.equal(await run("json",s),ERR_INVALID_INPUT);
   assert.equal(await run("lines",",".repeat(50000)), ERR_LIMIT_EXCEEDED);
 });
+
+test("path conversion preserves UNC roots, trailing separators and non-ASCII paths", async () => {
+  const run = textTool("path");
+  const win = "C:\\User A\\文档\\\r\n\nD:\\";
+  assert.equal(await run("wsl",win),"/mnt/c/User A/文档/\r\n\n/mnt/d/");
+  assert.equal(await run("windows",await run("wsl",win)),win);
+  assert.equal(await run("linux","\\\\server\\a\\b"),"//server/a/b");
+  assert.equal(await run("windows","/mnt/data/abc"),"\\mnt\\data\\abc");
+  assert.equal(await run("linux","目录\\a"),"目录/a");
+  assert.equal(await run("wsl","C:relative"),ERR_INVALID_INPUT);
+  assert.equal(await run("windows","https://example.org"),ERR_INVALID_INPUT);
+});

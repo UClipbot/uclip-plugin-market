@@ -1,0 +1,71 @@
+{
+  "apiVersion": 2,
+  "id": "app.uclip.unicode",
+  "version": "1.0.0",
+  "author": "UClip",
+  "name": {
+    "zh": "Unicode 工具",
+    "en": "Unicode Tools"
+  },
+  "description": {
+    "zh": "转换 Unicode 转义、HTML 实体和 UTF-8 十六进制字节。支持表情符号和 UTF-16 代理对。",
+    "en": "Escape or decode Unicode, HTML entities and UTF-8 hex bytes, including UTF-16 surrogate pairs for emoji."
+  },
+  "input": "item",
+  "actions": [
+    {
+      "id": "escape",
+      "name": {
+        "zh": "Unicode 转义",
+        "en": "Escape Unicode"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "unescape",
+      "name": {
+        "zh": "Unicode 反转义",
+        "en": "Unescape Unicode"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "html-encode",
+      "name": {
+        "zh": "转为 HTML 实体",
+        "en": "Encode HTML entities"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "html-decode",
+      "name": {
+        "zh": "解码 HTML 实体",
+        "en": "Decode HTML entities"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "utf8-hex",
+      "name": {
+        "zh": "转为 UTF-8 十六进制",
+        "en": "UTF-8 bytes to hex"
+      },
+      "input": "text",
+      "output": "text"
+    },
+    {
+      "id": "from-hex",
+      "name": {
+        "zh": "十六进制转文本",
+        "en": "Hex to UTF-8 text"
+      },
+      "input": "text",
+      "output": "text"
+    }
+  ]
+}

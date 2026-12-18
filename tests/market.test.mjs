@@ -826,3 +826,17 @@ test("color conversion preserves transparency, hue wrap and CSS numeric formats"
   for (const c of ["#12","rgb(0,1,256)","hsl(0 1 2)","rgba(0,0,0,NaN)","rgb(1 2 3 1)"])
     assert.equal(await run("hex",c),ERR_INVALID_INPUT);
 });
+
+test("Unicode tools decode exactly one layer and reject invalid Unicode and UTF-8", async () => {
+  const run=textTool("unicode");
+  const text="\\u00E9\\文🙂 '\"<>&\n";
+  for(const [enc,dec] of [["escape","unescape"],["html-encode","html-decode"],["utf8-hex","from-hex"]]){
+    assert.equal(await run(dec,await run(enc,text)),text);
+  }
+  assert.equal(await run("escape","🙂"),"\\uD83D\\uDE42");
+  assert.equal(await run("html-decode","&copy; &#x1F642; &amp;lt;"),"© 🙂 &lt;");
+  assert.equal(await run("utf8-hex","中"),"E4 B8 AD");
+  assert.equal(await run("from-hex","e4b8ad"),"中");
+  for(const s of ["\\uD800","\\uDFFF","\\u0000","\\u1x11"]) assert.equal(await run("unescape",s),ERR_INVALID_INPUT);
+  for(const s of ["EF","0","GG","00","F 0"]) assert.equal(await run("from-hex",s),ERR_INVALID_INPUT);
+});

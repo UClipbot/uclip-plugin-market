@@ -536,6 +536,7 @@ dependencies = [
 name = "uclip-plugin-config"
 version = "1.0.0"
 dependencies = [
+ "serde",
  "serde_json",
  "serde_yaml_ng",
  "toml",

@@ -12,3 +12,4 @@ uclip-plugin-sdk = { path = "../../crates/uclip-plugin-sdk" }
 serde_yaml_ng = "=0.10.0"
 serde_json = "=1.0.154"
 toml = { version = "=1.2.3", features = ["preserve_order"] }
+serde = "=1.0.230"

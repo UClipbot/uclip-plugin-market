@@ -1,3 +1,4 @@
+mod yaml;
 use serde_yaml_ng::{Mapping, Value};
 use uclip_plugin_sdk::PluginError::{self, InvalidInput, LimitExceeded};
 uclip_plugin_sdk::text_plugin!(65536, convert);
@@ -32,7 +33,7 @@ fn parse(s: &str) -> Result<Value, PluginError> {
     if let Ok(t) = toml::from_str::<toml::Table>(s) {
         return Ok(from_toml(toml::Value::Table(t)));
     }
-    let v: Value = serde_yaml_ng::from_str(s).map_err(|_| InvalidInput)?;
+    let v = yaml::parse(s)?;
     if !matches!(v, Value::Mapping(_) | Value::Sequence(_)) {
         return Err(InvalidInput);
     }

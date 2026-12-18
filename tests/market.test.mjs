@@ -880,3 +880,12 @@ test("HSL remains finite for near-black and near-white fractional colors",async(
     assert.equal(await run("hex",await run("hsl",rgb)),hex);
   }
 });
+
+test("configuration parser limits expanded YAML aliases before allocating the entire tree",async()=>{
+  const run=textTool("config");
+  assert.deepEqual(JSON.parse(await run("json","base: &v [on, true, null, -2]\ncopy: *v")).copy,["on",true,null,-2]);
+  const large="base: &v "+"a".repeat(8192)+"\ncopy: ["+"*v,".repeat(1500)+"]";
+  assert.equal(await run("json",large),ERR_LIMIT_EXCEEDED);
+  for(const invalid of ["k: x\nk: y","name: !custom value","v: &recursive [*recursive]", "x: y\n---\na: b"])
+    assert.equal(await run("json",invalid),ERR_INVALID_INPUT);
+});

@@ -20,12 +20,13 @@ Standalone plugin marketplace repository and launch WebAssembly plugins for [UCl
 | `app.uclip.redact` (API v1) | `text` | `mask` | Mask common phone numbers, ID numbers, emails and credentials locally. Review the preview for missed details before copying. |
 | `app.uclip.image` (API v2) | `image` | `compress`, `half`, `jpeg`, `pdf` | Compress, halve to transparent PNG, convert to JPEG or create a single-page PDF. Copies a file. Up to 4 megapixels. |
 
-The three new plugins work offline. For text records the updated UClip desktop host also offers a separate AI option on the same menu entry. Selection and record translation use the host's configured AI service. Plugins have no access to network, models, credentials or selected text in other applications. See [host integration](PROTOCOL.md#本地工具与宿主-ai).
+All plugins run offline. UClip provides optional AI processing in the same dialog for supported bundled tools. The redactor sends only a reviewed local preview. For images, AI suggests a preset using dimensions, the presence of transparency and the user's goal. Pixels stay on the device. Plugins have no access to network, models, credentials or selections in other apps. See [host integration](PROTOCOL.md#本地工具与宿主-ai).
 
 ## Project Structure
 
 - `PROTOCOL.md`: UClip plugin protocol v1 and v2 specification.
 - `crates/uclip-plugin-sdk/`: Shared Rust SDK implementing the zero-import Wasm ABI (`uclip_alloc`, input/output encoding, error codes).
+- `crates/uclip-patterns/` contains reusable HTTP(S), email and mobile number matching for local tools.
 - `plugins/base64/`: Base64 codec. The raw limit is 16 MiB for UTF-8, PNG or decoded bytes. Encoded input can occupy up to 22 MiB including whitespace and data URL headers. UClip copies immediately. Use the [copy notification](plugins/base64/DESIGN.md) to preview text or images, copy the original bytes as a file or use **Save As**. The preview alone may be shortened.
 - `plugins/clip-item-encode/`: `app.uclip.clip-item-encode` cdylib crate and bilingual `manifest.json`.
 - `plugins/qr-scanner/`: `app.uclip.qr-scanner` cdylib crate and bilingual `manifest.json`.
@@ -69,4 +70,4 @@ cargo fmt
 
 Create a Rust cdylib in `plugins/<name>/` with a `manifest.json` next to its Cargo.toml. Follow [the ABI and limits](PROTOCOL.md) and use the SDK in `crates/uclip-plugin-sdk`. Update Cargo.lock with `cargo check --workspace --target wasm32-unknown-unknown`. The build discovers the cdylibs through Cargo metadata. Run `npm run build && npm test` to check the packages.
 
-Use a v2-capable UClip build for the Base64 package and the combined offline catalog. For local testing, import a package with a new ID in UClip under **Settings → Plugin Market**. The bundled catalog reserves its IDs. To refresh the offline catalog of a sibling UClip checkout, copy `market/index.json` to `../uclip/src-tauri/plugin-market/index.json` and rebuild UClip. Increment the plugin version for a bundled update. Installed packages remain pinned until the user accepts the update.
+The combined catalog requires a desktop build that supports v2 image-only actions. For local testing, import a package with a new ID in UClip under **Settings → Plugin Market**. The bundled catalog reserves its IDs. To refresh the offline catalog of a sibling UClip checkout, copy `market/index.json` to `../uclip/src-tauri/plugin-market/index.json` and rebuild UClip. Increment the plugin version for a bundled update. Installed packages remain pinned until the user accepts the update.
